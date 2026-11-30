@@ -3,125 +3,207 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10121a">
+<meta name="theme-color" content="#12142a">
 <title>水位</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/Cubic_11.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="水位">
 <style>
-:root{--bg:#000;--panel:#0d0d10;--ink:#f3f3f5;--mute:#8c8c96;--rule:rgba(255,255,255,.11);--red:#e27b76;--blue:#7ea3ee;--green:#7ea3ee;--on:#000;--soft:rgba(255,255,255,.055);--redsoft:rgba(226,123,118,.10);--btnbg:#f3f3f5;--btnfg:#000;--linec:rgba(255,255,255,.3);--track:rgba(255,255,255,.12);--tick:rgba(255,255,255,.7);color-scheme:dark}
-.paper{--ink:#1b1e29;--mute:#656a7a;--rule:rgba(24,30,50,.13);--red:#cf5a54;--blue:#4872cf;--green:#4872cf;--soft:rgba(255,255,255,.55);--redsoft:rgba(207,90,84,.1);--btnbg:#1f2331;--btnfg:#f2f3f7;--linec:rgba(24,30,50,.3);--track:rgba(24,30,50,.11);--tick:rgba(24,30,50,.5);color-scheme:light;background:#e3e6ee;color:var(--ink)}
+@font-face{font-family:Cubic;src:url(fonts/Cubic_11.woff2) format('woff2');font-display:swap}
+:root{--deep:#12142a;--night:#1b1f3a;--panel:#232850;--panel2:#2f3563;--line:#454c8c;--ink:#f4ecd6;--mute:#a3a8d0;--gold:#f2c14e;--gold-d:#b9862b;--gold-l:#ffe39a;--red:#ee6a5f;--red-d:#a8403a;--blue:#62a8e6;--green:#7cc77a;--shadow:#0b0c1c;--n:3px;color-scheme:dark}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html{background:#e3e6ee}
-body{background:transparent;color:var(--ink);font:15px/1.55 "Inter","SF Pro Display",-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh}
-body::before{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;background:radial-gradient(36% 26% at 32% 28%,rgba(86,110,190,.28),transparent 70%),radial-gradient(30% 24% at 70% 58%,rgba(190,90,100,.13),transparent 70%),radial-gradient(45% 30% at 50% 82%,rgba(80,100,170,.22),transparent 70%),#10121a;animation:drift 40s ease-in-out infinite alternate;will-change:transform}
-@keyframes drift{0%{transform:translate3d(-7%,-5%,0) rotate(0deg)}100%{transform:translate3d(7%,6%,0) rotate(10deg)}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){body::before,.ring{animation:none}}
+html{background:var(--deep)}
+body{background:var(--deep);color:var(--ink);font:16px/1.55 Cubic,"Noto Sans TC","PingFang TC","Microsoft JhengHei",monospace;min-height:100vh;-webkit-font-smoothing:none;-moz-osx-font-smoothing:grayscale}
+body.lock{overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
-.num{font-family:"Inter","SF Pro Display",-apple-system,"Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-#app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
-.stage{padding:calc(18px + env(safe-area-inset-top)) 20px 0}
-body.lock{overflow:hidden}
-.row.tap{cursor:pointer}
-.row.tap:active{background:var(--soft)}
-.say.r{background:var(--redsoft)}
-.say+.say{margin-top:10px}
-input,select,textarea{font-size:16px}
-.fade{height:170px;margin-top:-6px;background:linear-gradient(to bottom,rgba(227,230,238,0) 0%,rgba(227,230,238,.05) 18%,rgba(227,230,238,.22) 40%,rgba(227,230,238,.55) 62%,rgba(227,230,238,.88) 84%,#e3e6ee 100%)}
-.paper{flex:1;padding:0 20px 130px;margin-top:-1px}
-.paper>.sec:first-child{border-top:0;margin-top:18px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.top .d{font-size:13px;color:var(--mute);letter-spacing:.06em}
-.top .t{font-weight:600;letter-spacing:.28em;display:inline-flex;align-items:center;gap:8px}
-.t svg{display:block}
-.gear{font-size:13px;color:var(--mute);letter-spacing:.06em}
-.sec{border-top:1px solid var(--rule);margin-top:30px;padding-top:12px}
-.lab{font-size:12px;color:var(--mute);letter-spacing:.14em;margin-bottom:6px;display:flex;justify-content:space-between}
-.hero{font-size:60px;line-height:1;font-weight:300}
-.hero.neg,.neg{color:var(--red)}
-.sub{margin-top:10px;display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:14px}
-.sub.c{justify-content:center}
-.sub b{color:var(--ink);font-weight:500}
-.say{margin-top:20px;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:14px;color:var(--ink)}
-.orb{position:relative;width:min(300px,76vw);aspect-ratio:1;margin:6px auto 8px;display:grid;place-items:center;text-align:center}
-.orb::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);background:radial-gradient(circle,#0c0d14 58%,rgba(12,13,20,0) 74%)}
-.ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,0) 140deg,rgba(255,255,255,.18) 210deg,rgba(255,255,255,.96) 276deg,rgba(255,255,255,0) 322deg,rgba(255,255,255,0) 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));filter:drop-shadow(0 0 9px rgba(255,255,255,.55));animation:spin 16s linear infinite}
-.orb.neg .ring{background:conic-gradient(from 0deg,rgba(226,123,118,0) 0deg,rgba(226,123,118,0) 140deg,rgba(226,123,118,.2) 210deg,rgba(240,150,144,.98) 276deg,rgba(226,123,118,0) 322deg,rgba(226,123,118,0) 360deg);filter:drop-shadow(0 0 9px rgba(226,123,118,.6))}
-.orbin{position:relative}
-.orbin .lab{justify-content:center;margin-bottom:10px}
-.prow{padding:15px 0;border-bottom:1px solid var(--rule)}
-.ph{display:flex;align-items:baseline;gap:10px}
-.pn{font-weight:600;font-size:16px}
-.pk{color:var(--mute);font-size:12px;flex:1}
-.pv{font-size:24px;font-weight:300}
-.bar{position:relative;height:4px;background:var(--track);border-radius:4px;margin:11px 0 8px}
-.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--blue);border-radius:4px}
-.bar i.over{background:var(--red)}
-.bar b{position:absolute;top:-5px;width:2px;height:14px;background:var(--tick);border-radius:2px}
-.pm{font-size:12px;color:var(--mute)}
-.pend{border:1px solid rgba(226,123,118,.55);border-radius:16px;padding:14px 16px;margin-top:18px;background:var(--redsoft)}
-.pend .h{font-weight:600;display:flex;justify-content:space-between;gap:8px}
-.pend p{font-size:13px;color:var(--mute);margin:4px 0 12px}
-.btn{display:inline-block;background:var(--btnbg);color:var(--btnfg);padding:9px 20px;font-weight:600;font-size:14px;border-radius:999px}
-.btn.line{background:transparent;color:var(--ink);border:1px solid var(--linec)}
-.pend .btn{background:var(--red);color:#000}
-.paper .btn.line{color:var(--ink)}
-.btn.sm{padding:6px 14px;font-size:12px}
-.btn[disabled]{opacity:.3;pointer-events:none}
-.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px;align-items:baseline}
-.row .m{color:var(--mute);font-size:12px}
-.row .x,.x{color:var(--mute);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px 0 8px 14px;margin:-8px 0}
-.empty{color:var(--mute);font-size:13px;padding:12px 0}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(16,18,26,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr 1fr;align-items:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:5;max-width:480px;margin:0 auto}
-.tabs button{padding:12px 0;text-align:center;font-size:14px;color:var(--mute);letter-spacing:.08em;position:relative}
-.tabs button.on{color:#fff;font-weight:600}
-.tabs button.on::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;border-radius:50%;background:#fff;transform:translateX(-50%)}
-.tabs button.add{background:#f3f3f5;color:#000;font-weight:700;border-radius:999px;margin:0 6px;padding:11px 0}
-.back{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--panel);border:1px solid var(--rule);border-bottom:0;border-radius:22px 22px 0 0;z-index:11;max-height:90vh;overflow:auto;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
-.sheet h3{font-size:13px;letter-spacing:.14em;color:var(--mute);font-weight:500;margin-bottom:12px;display:flex;justify-content:space-between}
-.sheet h3 button{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.sheet h3 span{font-weight:600;color:var(--ink)}
-.seg{display:flex;border:1px solid rgba(255,255,255,.22);margin-bottom:14px;border-radius:999px;padding:3px}
-.seg button{flex:1;text-align:center;padding:6px 0;font-size:14px;color:var(--mute);border-radius:999px}
-.seg button.on{background:#f3f3f5;color:#000;font-weight:700}
-.amt{width:100%;font-size:46px;font-weight:300;border:0;border-bottom:1px solid rgba(255,255,255,.35);background:none;padding:2px 0;outline:0}
-.amt:focus{border-bottom-color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.chip,.fchip{border:1px solid rgba(255,255,255,.25);padding:5px 14px;font-size:14px;border-radius:999px;color:var(--ink)}
-.fchip{border-style:dashed;font-size:13px;color:var(--mute)}
-.chip.on{background:#f3f3f5;color:#000;font-weight:700;border-color:#f3f3f5}
-.fld{width:100%;border:0;border-bottom:1px solid var(--linec);background:none;padding:6px 0;outline:0;margin-bottom:12px}
-label.l{display:block;font-size:12px;color:var(--mute);margin-top:6px}
-.opt{display:block;width:100%;border:1px solid var(--rule);border-radius:14px;padding:11px 14px;margin-bottom:8px}
-.opt.rec{border-color:rgba(255,255,255,.7);background:var(--soft)}
-.opt[disabled]{opacity:.35;pointer-events:none}
-.opt b{display:flex;justify-content:space-between}
-.opt span{font-size:12px;color:var(--mute)}
-.tag{font-size:11px;background:#f3f3f5;color:#000;padding:0 8px;font-weight:600;border-radius:999px}
-.big{font-size:40px;font-weight:300;line-height:1.1}
-.goal{height:6px;background:var(--track);border-radius:6px;position:relative;margin:12px 0 8px}
-.goal i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:6px}
-.tk{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--tick)}
-.tkl{position:absolute;top:18px;font-size:11px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
-.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:110px;margin-top:8px}
-.wk div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mute)}
-.wk i{display:block;width:100%;background:var(--blue);opacity:.7;border-radius:3px 3px 0 0}
-.wk .hi i{background:var(--red);opacity:1}
-.pf{display:grid;grid-template-columns:1fr 84px 70px 22px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
-.pf input,.pf select{width:100%;border:0;border-bottom:1px solid var(--linec);background:none;padding:4px 0;outline:0;font-size:16px}
-.pf select option{background:#fff;color:#111}
-.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#f3f3f5;color:#000;padding:9px 18px;font-size:13px;font-weight:600;border-radius:999px;z-index:20;max-width:90%}
+svg.sp{display:block;image-rendering:pixelated;flex:none}
+#app{max-width:480px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px 130px}
+.mute{color:var(--mute)}
+.gold{color:var(--gold)}
+.neg{color:var(--red)!important}
+.small{font-size:13px}
+
+/* 像素外框：切角＋內陰影 */
+.px,.pb{clip-path:polygon(0 var(--n),var(--n) var(--n),var(--n) 0,calc(100% - var(--n)) 0,calc(100% - var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),calc(100% - var(--n)) calc(100% - var(--n)),calc(100% - var(--n)) 100%,var(--n) 100%,var(--n) calc(100% - var(--n)),0 calc(100% - var(--n)))}
+.px{position:relative;background:var(--panel);border:3px solid var(--ink);box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.07)}
+
+/* 按鈕：按下去會往下沉 */
+.pb{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--gold);color:#2a1d05;padding:10px 16px;font-size:16px;border:3px solid var(--shadow);box-shadow:inset -3px -4px 0 var(--gold-d),inset 3px 3px 0 var(--gold-l);white-space:nowrap}
+.pb:active{transform:translateY(2px);box-shadow:inset -3px -2px 0 var(--gold-d),inset 3px 3px 0 var(--gold-l)}
+.pb.ghost{background:var(--panel2);color:var(--ink);box-shadow:inset -3px -4px 0 rgba(0,0,0,.35),inset 3px 3px 0 rgba(255,255,255,.12)}
+.pb.ghost:active{box-shadow:inset -3px -2px 0 rgba(0,0,0,.35),inset 3px 3px 0 rgba(255,255,255,.12)}
+.pb.red{background:var(--red);color:#2a0d0b;box-shadow:inset -3px -4px 0 var(--red-d),inset 3px 3px 0 #ffb0a8}
+.pb.sm{padding:6px 10px;font-size:13px;border-width:2px}
+.pb.wide{width:100%}
+.pb[disabled]{filter:grayscale(1);opacity:.45;pointer-events:none}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* 頂部 HUD */
+.hud{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px}
+.hud .lv{color:var(--gold);font-size:15px}
+.xpbar{flex:1;height:12px;background:var(--shadow);border:2px solid var(--ink);position:relative;min-width:40px}
+.xpbar i{position:absolute;inset:0 auto 0 0;background:var(--green)}
+.xpbar span{position:absolute;right:3px;top:-3px;font-size:10px;color:var(--ink);line-height:16px;text-shadow:1px 1px 0 var(--shadow)}
+.streak{display:flex;align-items:center;gap:4px;color:var(--gold)}
+.streak.off{color:var(--mute);filter:grayscale(1)}
+.hud .date{color:var(--mute)}
+.gear{color:var(--mute);padding:4px}
+
+/* 月面場景 */
+.scene{height:300px;overflow:hidden;background:linear-gradient(#11132b 0 34%,#181c40 34% 58%,#202552 58% 100%);border-color:var(--ink)}
+.star{position:absolute;width:3px;height:3px;background:#fff;animation:tw 2.6s steps(2) infinite}
+.star.b{width:6px;height:6px;box-shadow:none;background:var(--gold-l)}
+@keyframes tw{50%{opacity:.15}}
+.earth{position:absolute;right:16px;top:14px}
+.money{position:absolute;top:16px;left:0;right:0;text-align:center;z-index:2}
+.money .l{font-size:13px;color:var(--mute)}
+.money .v{font-size:44px;line-height:1.15;color:var(--gold);text-shadow:3px 3px 0 var(--shadow)}
+.money .s{font-size:13px;margin-top:2px}
+.money .s b{font-weight:normal;color:var(--gold-l)}
+.bun{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);animation:bob 1.1s steps(2) infinite;z-index:2}
+.bun.jump{animation:jump .55s steps(5)}
+@keyframes bob{50%{transform:translate(-50%,-4px)}}
+@keyframes jump{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-34px)}}
+.ground{position:absolute;left:0;right:0;bottom:0;line-height:0}
+.ground svg{width:100%;height:auto}
+.spark{position:absolute;z-index:2;animation:tw 1.2s steps(2) infinite}
+
+/* 對話框 */
+.dlgwrap{margin-top:12px}
+.dlg{display:flex;gap:12px;padding:12px 14px 14px;min-height:92px;cursor:pointer;background:#1a1e44}
+.dlg .face{flex:none;width:58px;height:62px;background:var(--panel2);border:2px solid var(--line);display:grid;place-items:center}
+.dlg .txt{flex:1;font-size:15px;line-height:1.65}
+.dlg .who{display:block;color:var(--gold);font-size:13px;margin-bottom:2px}
+.dlg .pg{color:var(--mute);font-size:11px;margin-left:6px}
+.dlg .more{position:absolute;right:12px;bottom:6px;color:var(--gold);animation:blink 1s steps(1) infinite;font-size:12px}
+.dlgact{margin-top:8px;text-align:right}
+@keyframes blink{50%{opacity:0}}
+
+/* 任務（待結算） */
+.quest{margin-top:12px;padding:12px 14px;background:#3a2347;border-color:var(--gold)}
+.quest .qt{color:var(--gold);font-size:13px;display:flex;align-items:center;gap:6px}
+.quest .qn{display:flex;justify-content:space-between;gap:8px;font-size:17px;margin:4px 0 2px}
+.quest p{font-size:13px;color:var(--mute);margin-bottom:10px}
+.bang{display:inline-block;background:var(--gold);color:#2a1d05;padding:0 6px;animation:blink 1s steps(1) infinite}
+
+/* 區塊 */
+.h2{font-size:14px;color:var(--gold);margin:22px 2px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.h2::before{content:"";width:8px;height:8px;background:var(--gold);flex:none;margin-right:2px}
+.h2 span:first-child{flex:1}
+.h2 .r{color:var(--mute);font-size:12px}
+.h2 button{color:var(--ink);font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.panel{padding:4px 0}
+.cell{padding:12px 14px;border-bottom:2px dashed var(--line)}
+.cell:last-child{border-bottom:0}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-bottom:2px dashed var(--line);font-size:15px}
+.lrow:last-child{border-bottom:0}
+.lrow .m{display:block;color:var(--mute);font-size:12px}
+.lrow.tap{cursor:pointer}
+.lrow.tap:active{background:var(--panel2)}
+.lrow .x{color:var(--mute);font-size:12px;margin-left:8px;text-decoration:underline;text-underline-offset:3px;padding:6px 0 6px 6px}
+.empty{color:var(--mute);font-size:14px;padding:14px}
+.big{font-size:34px;color:var(--gold);line-height:1.2;text-shadow:2px 2px 0 var(--shadow)}
+
+/* HP 血條 */
+.pr .top{display:flex;align-items:center;gap:8px}
+.pr .nm{font-size:17px}
+.pr .tg{font-size:11px;color:var(--mute);border:2px solid var(--line);padding:0 5px;flex:none}
+.pr .val{margin-left:auto;font-size:20px}
+.pr .info{font-size:12px;color:var(--mute)}
+.hp{display:grid;grid-template-columns:repeat(var(--seg,12),1fr);gap:3px;height:14px;margin:10px 0 7px;position:relative}
+.hp i{background:var(--shadow);box-shadow:inset -2px -2px 0 rgba(0,0,0,.35)}
+.hp b{position:absolute;top:-9px;width:0;height:0;border:4px solid transparent;border-top:5px solid var(--ink)}
+.hp.over i{background:var(--red-d);animation:blink 1s steps(1) infinite}
+.hp.big{--seg:20;height:18px}
+
+/* 底部導覽 */
+.nav{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--night);border-top:3px solid var(--ink);display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;align-items:end;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mute);padding:4px 0}
+.nav button.on{color:var(--gold)}
+.nav button.on span{border-bottom:2px solid var(--gold)}
+.nav .add{color:var(--gold)}
+.nav .coin{width:60px;height:60px;margin-top:-30px;display:grid;place-items:center;background:var(--gold);color:#2a1d05;font-size:34px;line-height:1;border:3px solid var(--shadow);box-shadow:inset -4px -5px 0 var(--gold-d),inset 4px 4px 0 var(--gold-l),0 0 0 3px var(--night);--n:6px;clip-path:polygon(0 var(--n),var(--n) var(--n),var(--n) 0,calc(100% - var(--n)) 0,calc(100% - var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),calc(100% - var(--n)) calc(100% - var(--n)),calc(100% - var(--n)) 100%,var(--n) 100%,var(--n) calc(100% - var(--n)),0 calc(100% - var(--n)))}
+.nav .add:active .coin{transform:translateY(3px)}
+
+/* 視窗 */
+.back{position:fixed;inset:0;background:rgba(8,9,20,.72);z-index:10}
+.sheet{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:464px;margin:0 auto;z-index:11;max-height:88vh;overflow:auto;padding:16px;background:var(--panel);animation:pop .18s steps(3)}
+@keyframes pop{from{transform:translateY(24px);opacity:0}}
+.sheet h3{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--gold);font-size:17px;font-weight:normal;margin-bottom:12px}
+.sheet h3 button{color:var(--mute);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.tabs3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.tabs3 button{text-align:center;padding:7px 0;border:2px solid var(--line);color:var(--mute)}
+.tabs3 button.on{border-color:var(--gold);color:#2a1d05;background:var(--gold)}
+.amtd{display:flex;justify-content:space-between;align-items:center;font-size:42px;color:var(--gold);padding:4px 12px;background:var(--shadow);border:3px solid var(--line);min-height:68px;text-shadow:2px 2px 0 #000}
+.amtd .cur{width:14px;height:36px;background:var(--gold);animation:blink 1s steps(1) infinite;margin-left:4px}
+.amtd .lb{font-size:13px;color:var(--mute);text-shadow:none}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.pick button{display:flex;align-items:center;gap:6px;padding:8px;border:2px solid var(--line);font-size:14px;background:var(--panel2);overflow:hidden}
+.pick button.on{border-color:var(--gold);background:#3a3f78;color:var(--gold)}
+.pick .sw{width:10px;height:10px;flex:none}
+.favs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.favs button{font-size:13px;padding:4px 8px;border:2px dashed var(--line);color:var(--mute)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.kp .pb{height:50px;font-size:24px;padding:0}
+.in{width:100%;background:var(--shadow);border:2px solid var(--line);padding:8px 10px;outline:0;font-size:16px;color:var(--ink);border-radius:0;-webkit-appearance:none;appearance:none}
+.in:focus{border-color:var(--gold)}
+select.in{background-image:none}
+.lbl{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--mute);margin-top:10px}
+.chk input{width:18px;height:18px;accent-color:var(--gold);flex:none;margin-top:2px}
+
+/* 結算選單 */
+.menu button{display:flex;align-items:flex-start;gap:8px;width:100%;padding:10px 8px;border-bottom:2px dashed var(--line)}
+.menu button:last-child{border-bottom:0}
+.menu .cur{width:12px;flex:none;color:var(--gold);visibility:hidden}
+.menu button.rec .cur{visibility:visible;animation:blink 1s steps(1) infinite}
+.menu button.rec{background:#2f2a55}
+.menu .t{display:block;font-size:16px}
+.menu .d{display:block;font-size:12px;color:var(--mute)}
+.menu .tag{font-size:11px;background:var(--gold);color:#2a1d05;padding:0 5px;margin-left:6px}
+.menu button[disabled]{opacity:.35;pointer-events:none}
+.speech{background:#1a1e44;border:2px solid var(--line);padding:10px 12px;font-size:14px;margin:10px 0}
+
+/* 池子編輯 */
+.pf{display:grid;grid-template-columns:1fr 86px 76px 28px;gap:6px;align-items:center;padding:8px 14px;border-bottom:2px dashed var(--line)}
+.pf .in{padding:6px 8px}
+.pf .x{color:var(--red);text-align:center}
+
+/* 寶箱頁 */
+.vault{display:flex;align-items:center;gap:14px;padding:14px}
+.ticks{position:relative;height:18px;font-size:11px;color:var(--mute)}
+.ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+
+/* 分析 */
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:130px;padding:10px 14px}
+.wk div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mute);gap:3px}
+.wk i{display:block;width:70%;background:var(--blue);box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.wk .hi i{background:var(--red)}
+.wk .hi{color:var(--red)}
+.badges{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 4px;padding:14px 8px}
+.bd{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;text-align:center;line-height:1.3}
+.bd.off{opacity:.3;filter:grayscale(1)}
+
+/* 特效 */
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:30;padding:8px 14px;font-size:14px;background:var(--panel);border:3px solid var(--gold);max-width:92%;text-align:center}
+.fx{position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:30;color:var(--green);font-size:22px;text-shadow:2px 2px 0 var(--shadow);pointer-events:none;animation:up 1.1s steps(10) forwards;white-space:nowrap}
+.fx.lvup{color:var(--gold);font-size:30px;top:26%}
+.fx.minus{color:var(--red);font-size:28px;top:24%}
+@keyframes up{to{transform:translate(-50%,-60px);opacity:0}}
+.flycoin{position:fixed;z-index:29;pointer-events:none;animation:fly .8s steps(8) forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+@media (prefers-reduced-motion:reduce){.star,.bun,.spark,.dlg .more,.bang,.hp.over i,.amtd .cur{animation:none}}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<nav class="tabs" id="tabs"></nav>
+<nav class="nav" id="tabs"></nav>
 <div id="layer"></div>
 <script>
 (()=>{
@@ -145,7 +227,7 @@ function defaults(){return{
  settings:{allowance:15000,fixedInside:true,saveFloor:2000,saveIdeal:7000,goalName:'存款目標',goalAmount:100000,goalStart:0},
  fixed:[{id:'f1',name:'AI 訂閱',amount:690}],
  pools:[{id:'p1',name:'吃東西',alloc:6500,kind:'week'},{id:'p2',name:'娛樂',alloc:3000,kind:'month'},{id:'p3',name:'交通',alloc:1500,kind:'month'},{id:'p4',name:'日用',alloc:1500,kind:'month'},{id:'p5',name:'其他',alloc:1810,kind:'month'}],
- tx:[],income:[],deposits:[],bufLog:[],adj:[],settled:{},v:1,lastBackup:null
+ tx:[],income:[],deposits:[],bufLog:[],adj:[],settled:{},v:1,lastBackup:null,game:{xp:0,streak:0,best:0,last:null,badges:{}}
 }}
 // 補齊欄位、過濾壞資料；匯入與讀取都走這裡
 function normalize(r){
@@ -153,6 +235,7 @@ function normalize(r){
  const d=defaults(),o=Object.assign(d,r);o.settings=Object.assign(defaults().settings,r.settings||{});
  ['tx','income','deposits','bufLog','adj','fixed'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
  if(!o.settled||typeof o.settled!=='object')o.settled={};
+ if(!o.game||typeof o.game!=='object')o.game={xp:0,streak:0,best:0,last:null,badges:{}};if(!o.game.badges||typeof o.game.badges!=='object')o.game.badges={};
  const okD=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s);
  o.tx=o.tx.filter(x=>x&&okD(x.date)&&isFinite(x.amount));o.income=o.income.filter(x=>x&&okD(x.date)&&isFinite(x.amount));o.deposits=o.deposits.filter(x=>x&&okD(x.date)&&isFinite(x.amount));
  o.pools=o.pools.filter(p=>p&&p.id).map(p=>({id:p.id,name:String(p.name||'未命名'),alloc:Math.max(0,+p.alloc||0),kind:p.kind==='week'?'week':'month'}));
@@ -170,15 +253,6 @@ function markBackup(){S.lastBackup=todayStr();save()}
 let tab='today';
 try{tab=localStorage.getItem(LS+'-tab')||'today'}catch(e){}
 
-/* ---------- 月相 ---------- */
-function moonPhase(t){const d=parse(t),L=29.530588853,days=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)-Date.UTC(2000,0,6,18,14))/864e5;return(((days%L)+L)%L)/L}
-function moonSvg(){
- const p=moonPhase(todayStr()),r=13,k=Math.cos(2*Math.PI*p),rx=(Math.abs(k)*r).toFixed(2);
- let lit='';
- if(Math.abs(p-.5)<.018)lit='<circle r="13" fill="#eceff9"/>';
- else if(p>.018&&p<.982){const wax=p<.5;lit='<path d="M0 -13A13 13 0 0 '+(wax?1:0)+' 0 13A'+rx+' 13 0 0 '+(wax?(k>0?0:1):(k>0?1:0))+' 0 -13Z" fill="#eceff9"/>'}
- return'<svg width="30" height="30" viewBox="-15 -15 30 30" aria-label="月相"><circle r="13" fill="#15151a" stroke="rgba(255,255,255,.3)" stroke-width="1"/>'+lit+'<circle r="13" fill="none" stroke="rgba(236,239,249,.5)" stroke-width=".8"/></svg>';
-}
 /* ---------- 期間與預算計算 ---------- */
 function periodsIn(pool,y,m){
  const n=dim(y,m),mm=pad(m);
@@ -271,204 +345,268 @@ function applySettle(k,choice,target){
  S.settled[k]={choice,diff,eff,date:t,sid};save();
 }
 
-/* ---------- 畫面 ---------- */
-function bar(spent,eff,pace){const w=eff>0?Math.min(100,spent/eff*100):(spent>0?100:0);return'<div class="bar"><i class="'+(spent>eff?'over':'')+'" style="width:'+w+'%"></i><b style="left:calc('+Math.min(100,pace*100)+'% - 1px)"></b></div>'}
-function periodPace(p,t){const el=Math.max(0,Math.min(p.days,Math.round((parse(t)-parse(p.s))/864e5)+1));return el/p.days}
+/* ================= 像素素材 ================= */
+const PAL={w:'#f7f1e1',g:'#c9c3d9',k:'#1b1f3a',p:'#f29fb0',b:'#7cc4f2',y:'#f2c14e',o:'#b9862b',l:'#ffe39a',r:'#ee6a5f',a:'#f2894e',e:'#4f8fd6',n:'#6cbf6a',m:'#aaa3cc',d:'#7f78a8',h:'#d9d3ee',s:'#ffffff'};
+function spr(rows,scale,cls,style){const h=rows.length,w=rows[0].length;let r='';
+ rows.forEach((row,y)=>{let x=0;while(x<w){const c=row[x];if(c==='.'){x++;continue}let n=1;while(x+n<w&&row[x+n]===c)n++;
+  r+='<rect x="'+x+'" y="'+y+'" width="'+n+'" height="1" fill="'+(c==='c'?'currentColor':PAL[c]||c)+'"/>';x+=n}});
+ return'<svg class="sp '+(cls||'')+'" width="'+w*scale+'" height="'+h*scale+'" viewBox="0 0 '+w+' '+h+'" shape-rendering="crispEdges" aria-hidden="true"'+(style?' style="'+style+'"':'')+'>'+r+'</svg>'}
+const BUN=["...ww...ww....","..wpw..wpw....","..wpw..wpw....","..wpw..wpw....","..www..www....",".wwwwwwwwww...","wwwwwwwwwwww..","wwkwwwwwkwww..","wwwwwwwwwwww..","wpwwwkkwwwpw..",".wwwwwwwwww...","..gwwwwwwg....",".wwwwwwwwwww..",".wwwwwwwwwww..",".wgwwwwwwgww..","..ww....ww...."];
+function bunny(mood,scale){const R=BUN.slice();const set=(y,x,c)=>{R[y]=R[y].slice(0,x)+c+R[y].slice(x+1)};
+ if(mood==='happy'){set(7,2,'w');set(7,8,'w');set(6,2,'k');set(6,8,'k');set(7,1,'k');set(7,3,'k');set(7,7,'k');set(7,9,'k');set(9,4,'k');set(9,5,'w');set(9,6,'w');set(9,7,'k');set(10,5,'k');set(10,6,'k')}
+ else if(mood==='sad'){set(8,2,'b');set(9,2,'b');set(8,8,'b');set(9,8,'b');set(10,4,'k');set(10,7,'k')}
+ else if(mood==='worried'){set(4,12,'b');set(5,12,'b');set(5,11,'b');set(6,12,'b')}
+ return spr(R,scale)}
+const EARTH=["....eeee....","..eennneee..",".eeennneeee.",".ennnneeenne","eennneeennne","eeennneennee","eeeeeeennnee","eenneeeennee",".ennneeeeee.",".eeneeeneee.","..eeeeeeee..","....eeee...."];
+const COIN=["..yyyy..",".yllyyy.","yllyyyyo","ylyyyyyo","yyyyyyyo","yyyyyyoo",".yyyyoo.","..oooo.."];
+const CHEST=["..oooooooooo..",".oyyyyyyyyyyo.","oyllyyyyyyyyyo","oooooooooooooo","oyyyyykkyyyyyo","oyyyyykkyyyyyo","oyyyyyyyyyyyyo","oyyyyyyyyyyyyo","oooooooooooooo"];
+const MEDAL=["r.......r",".r.....r.","..r...r..","...rrr...","..yyyyy..",".yllyyyy.",".ylyyyyo.",".yyyyyyo.","..yyyoo..","...ooo..."];
+const FLAME=["...r...","..rr...","..rrr..",".rrarr.",".raaar.","raayaar","rayyyar","raayaar",".rrrrr."];
+const STARI=["...y...","...y...","..yyy..","yyyyyyy","..yyy..","..y.y..",".y...y."];
+const HOUSE=["....cc....","...cccc...","..cccccc..",".cccccccc.","cccccccccc",".cc....cc.",".cc.cc.cc.",".cc.cc.cc.",".cc.cc.cc.",".cccccccc."];
+const POT=["...cccc...","....cc....","....cc....","...c..c...","..c....c..",".c.cccc.c.",".cccccccc.",".cccccccc.","..cccccc..","...cccc..."];
+const CHESTI=["..........",".cccccccc.","c........c","cccccccccc","c...cc...c","c...cc...c","c........c","c........c","cccccccccc",".........."];
+const CHART=["c.........","c......cc.","c......cc.","c...cc.cc.","c...cc.cc.","c.c.cc.cc.","c.c.cc.cc.","c.c.cc.cc.","cccccccccc",".........."];
+const GEAR=["...c..c...","..cccccc..",".cc....cc.",".c..cc..c.","cc.c..c.cc","cc.c..c.cc",".c..cc..c.",".cc....cc.","..cccccc..","...c..c..."];
+const GROUND=(()=>{const W=80,H=11,R=[];for(let y=0;y<H;y++)R.push(Array(W).fill('.'));
+ for(let x=0;x<W;x++){const top=Math.round(1.2+Math.sin(x/6)*1.1+Math.sin(x/2.3)*.4);for(let y=Math.max(0,top);y<H;y++)R[y][x]=y===Math.max(0,top)?'h':'m'}
+ [[9,6,4],[30,7,5],[52,5,3],[68,8,4]].forEach(([cx,cy,r])=>{for(let y=cy-2;y<=cy+1;y++)for(let x=cx-r;x<=cx+r;x++){if(x<0||x>=W||y<0||y>=H)continue;const dx=(x-cx)/r,dy=(y-cy+.3)/2.2;if(dx*dx+dy*dy<=1)R[y][x]=dy>.45?'h':'d'}});
+ const rows=R.map(r=>r.join(''));let s='';rows.forEach((row,y)=>{let x=0;while(x<W){const c=row[x];if(c==='.'){x++;continue}let n=1;while(x+n<W&&row[x+n]===c)n++;s+='<rect x="'+x+'" y="'+y+'" width="'+n+'" height="1" fill="'+PAL[c]+'"/>';x+=n}});
+ return'<svg viewBox="0 0 '+W+' '+H+'" shape-rendering="crispEdges" preserveAspectRatio="none" aria-hidden="true">'+s+'</svg>'})();
+const STARS=[[6,8,0],[18,22,.6],[30,6,1.2],[44,14,.3],[58,5,1.6],[72,26,.9],[86,40,1.9],[12,46,1.1],[26,36,2.2],[64,44,.5],[92,10,1.4],[50,30,2],[38,50,.8],[80,52,1.7]];
+const PC=['#f2a65a','#b07ce8','#62a8e6','#7cc77a','#e8c95f','#ee6a5f','#5fd0c0','#f29fb0'];
+const pcol=pool=>PC[Math.max(0,S.pools.indexOf(pool))%PC.length];
 
+/* ================= 遊戲化：等級、連續天數、徽章 ================= */
+function G(){if(!S.game||typeof S.game!=='object')S.game={};const g=S.game;g.xp=g.xp||0;g.streak=g.streak||0;g.best=g.best||0;g.badges=g.badges||{};return g}
+const lvOf=xp=>Math.floor(Math.sqrt(xp/40))+1;
+function checkin(){const g=G(),t=todayStr();if(g.last===t)return false;const y=fmt(new Date(parse(t).getTime()-864e5));g.streak=g.last===y?g.streak+1:1;g.best=Math.max(g.best,g.streak);g.last=t;return true}
+function streakNow(){const g=G(),t=todayStr(),y=fmt(new Date(parse(t).getTime()-864e5));return g.last===t||g.last===y?g.streak:0}
+function gain(n,quiet){const g=G(),l0=lvOf(g.xp);g.xp+=n;const l1=lvOf(g.xp);if(!quiet)fx('+'+n+' EXP');if(l1>l0)setTimeout(()=>fx('LEVEL UP！Lv.'+l1,'lvup'),500)}
+function recXp(){const g=G(),t=todayStr();if(!g.day||g.day.d!==t)g.day={d:t,n:0};g.day.n++;return g.day.n<=5?10:2}
+const BADGES=[
+ ['first','第一步','記下第一筆帳',g=>S.tx.length>0],
+ ['s3','三日不斷','連續記帳 3 天',g=>g.best>=3],
+ ['s7','一週修行','連續記帳 7 天',g=>g.best>=7],
+ ['s30','月之守護','連續記帳 30 天',g=>g.best>=30],
+ ['zero','零花日','有一天完全沒花錢',g=>!!g.zero],
+ ['floor','保底達成','單月存到保底',g=>S.settings.saveFloor>0&&monthSaved()>=S.settings.saveFloor],
+ ['ideal','理想達成','單月存到理想額度',g=>S.settings.saveIdeal>0&&monthSaved()>=S.settings.saveIdeal],
+ ['surplus','省下來了','結算時有結餘',g=>Object.values(S.settled).some(r=>r.diff>0)],
+ ['settle5','結算老手','完成 5 次結算',g=>Object.values(S.settled).filter(r=>r.choice!=='none').length>=5],
+ ['lv5','月兔 Lv.5','升到 5 級',g=>lvOf(g.xp)>=5]];
+function checkBadges(){const g=G(),got=[];BADGES.forEach(b=>{if(!g.badges[b[0]]&&b[3](g)){g.badges[b[0]]=todayStr();got.push(b)}});
+ if(got.length){g.xp+=50*got.length;save();setTimeout(()=>{if(sheetOpen)toast('獲得徽章：'+got.map(b=>b[1]).join('、')+'（+'+50*got.length+' EXP）');
+  else sheet('<div style="text-align:center;padding:8px 0">'+spr(MEDAL,7,'','margin:0 auto')+'<div class="mute small" style="margin-top:12px">獲得徽章</div><div class="big" style="margin:4px 0">'+got[0][1]+'</div><p class="mute small">'+got[0][2]+(got.length>1?'，另外還有 '+(got.length-1)+' 個':'')+' · +'+50*got.length+' EXP</p><button class="pb" data-act="close" style="margin-top:14px">太好了</button></div>')},800)}}
+
+/* ================= 特效 ================= */
+function toast(m){document.querySelectorAll('.toast').forEach(e=>e.remove());const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2400)}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fx(text,cls){const e=document.createElement('div');e.className='fx '+(cls||'');e.textContent=text;document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}
+function coinBurst(){if(RM)return;const nb=$('.nav .coin');if(!nb)return;const r=nb.getBoundingClientRect();
+ for(let i=0;i<7;i++){const c=document.createElement('div');c.className='flycoin';c.innerHTML=spr(COIN,3);c.style.left=(r.left+r.width/2-12)+'px';c.style.top=(r.top)+'px';
+  c.style.setProperty('--dx',(Math.random()*180-90)+'px');c.style.setProperty('--dy',-(120+Math.random()*160)+'px');c.style.animationDelay=(i*40)+'ms';document.body.appendChild(c);setTimeout(()=>c.remove(),1000)}}
+function hop(){const b=$('#bun');if(!b||RM)return;b.classList.remove('jump');void b.offsetWidth;b.classList.add('jump');setTimeout(()=>b&&b.classList.remove('jump'),600)}
+
+/* ================= 共用元件 ================= */
+function hud(){const g=G(),l=lvOf(g.xp),a=40*(l-1)*(l-1),b=40*l*l,pct=Math.min(100,(g.xp-a)/(b-a)*100),t=todayStr(),d=parse(t),st=streakNow();
+ return'<div class="hud"><span class="lv">Lv.'+l+'</span><div class="xpbar"><i style="width:'+pct+'%"></i><span>'+(g.xp-a)+'/'+(b-a)+'</span></div><span class="streak'+(st?'':' off')+'" title="連續記帳天數">'+spr(FLAME,2)+st+'天</span><span class="date">'+(d.getMonth()+1)+'/'+d.getDate()+' 週'+WD[d.getDay()]+'</span><button class="gear" data-act="settings" aria-label="設定">'+spr(GEAR,2)+'</button></div>'}
+function scene(inner,mood){let s='<div class="scene px">';
+ STARS.forEach(([x,y,dl],i)=>{s+='<i class="star'+(i%5===0?' b':'')+'" style="left:'+x+'%;top:'+y+'%;animation-delay:'+dl+'s"></i>'});
+ s+='<div class="earth">'+spr(EARTH,3)+'</div>'+inner;
+ if(mood==='happy')s+='<span class="spark" style="left:calc(50% - 64px);bottom:104px">'+spr(STARI,2)+'</span><span class="spark" style="left:calc(50% + 48px);bottom:120px;animation-delay:.6s">'+spr(STARI,2)+'</span>';
+ return s+'<div class="bun" id="bun">'+bunny(mood,5)+'</div><div class="ground">'+GROUND+'</div></div>'}
+// 對話框：msgs = [{t:文字, act, label, data}]，點一下換下一句
+let dlgMsgs=[],dlgI=0,curMood='normal',typer=null;
+function dialog(msgs){dlgMsgs=msgs;if(dlgI>=msgs.length)dlgI=0;const m=msgs[dlgI];
+ return'<div class="dlgwrap"><div class="dlg px" data-act="dlg" role="button" tabindex="0"><span class="face">'+bunny(curMood,3)+'</span><span class="txt"><span class="who">月兔'+(msgs.length>1?'<span class="pg">'+(dlgI+1)+' / '+msgs.length+'</span>':'')+'</span><span id="dtxt" data-full="'+esc(m.t)+'"></span></span>'+(msgs.length>1?'<span class="more">▼ 點我</span>':'')+'</div>'+
+ (m.act?'<div class="dlgact"><button class="pb sm" data-act="'+m.act+'"'+(m.data?' data-t="'+m.data+'"':'')+'>'+m.label+'</button></div>':'')+'</div>'}
+function startType(){clearInterval(typer);const el=$('#dtxt');if(!el)return;const full=el.dataset.full;if(RM){el.textContent=full;return}let i=0;el.textContent='';
+ typer=setInterval(()=>{i+=2;el.textContent=full.slice(0,i);if(i>=full.length){clearInterval(typer);typer=null}},28)}
+function hp(rem,eff,pace,color,big){const n=big?20:12,f=eff>0&&rem>0?Math.max(1,Math.min(n,Math.ceil(rem/eff*n))):0;let s='<div class="hp'+(big?' big':'')+(rem<0?' over':'')+'">';
+ for(let i=0;i<n;i++)s+='<i'+(i<f?' style="background:'+color+'"':'')+'></i>';
+ if(pace!=null)s+='<b style="left:calc('+Math.max(0,Math.min(100,(1-pace)*100))+'% - 4px)" title="照時間進度應剩到這裡"></b>';return s+'</div>'}
+function periodPace(p,t){const el=Math.max(0,Math.min(p.days,Math.round((parse(t)-parse(p.s))/864e5)+1));return el/p.days}
+const dd=s=>s.slice(5).replace('-','/');
+
+/* ================= 今天 ================= */
 function viewToday(){
- const t=todayStr(),A=monthAgg(t),d=parse(t),left=A.n-A.day+1,rem=A.eff-A.spent;
- const todaySpent=S.tx.filter(x=>x.date===t).reduce((s,x)=>s+x.amount,0);
- const allow=left>0?(rem+todaySpent)/left:0,todayLeft=allow-todaySpent;
- const dBase=A.eff/A.act,elBefore=Math.max(0,Math.round((parse(t)-parse(A.first))/864e5)),gap=dBase*elBefore-(A.spent-todaySpent);
- let h='<div class="top"><span class="d">'+(d.getMonth()+1)+'月'+d.getDate()+'日 週'+WD[d.getDay()]+'</span><span class="t">'+moonSvg()+'水位</span><button class="gear" data-act="settings">設定</button></div>';
- if(t<S.startDate){const dd=Math.round((parse(S.startDate)-d)/864e5);
-  return h+'<div class="lab" style="margin-top:26px"><span>距離正式開始</span></div><div class="hero num">'+dd+' 天</div><div class="sub"><span>起算日 <b class="num">'+S.startDate.replace(/-/g,'/')+'</b></span></div><p class="say">起算日之前不計入額度與結算。可以先到「水池」調整各池額度、到「設定」確認金額，也可以先記幾筆試用，正式開始前到「設定 → 備份 / 匯入 → 清除測試資料」清掉。</p><div style="display:flex;gap:8px;margin-top:16px"><button class="btn" data-act="startnow">提前今天開始</button><button class="btn line" data-act="settings">設定</button></div>'}
+ const t=todayStr(),d=parse(t);let h=hud();
+ if(t<S.startDate){const n=Math.round((parse(S.startDate)-d)/864e5);curMood='happy';
+  h+=scene('<div class="money"><div class="l">距離正式開始</div><div class="v">'+n+' 天</div><div class="s">起算日 <b>'+S.startDate.replace(/-/g,'/')+'</b></div></div>','happy');
+  h+=dialog([{t:'嗨！我是月兔，之後每天幫你顧好每一塊錢。'},{t:'起算日之前不計入額度。先去「水池」把每個池子的額度調好吧！',act:'gotab',data:'pools',label:'去水池'},{t:'想先試玩可以隨便記幾筆，正式開始前到「設定 → 備份 → 清除測試資料」清掉就好。'}]);
+  return h+'<div class="btnrow"><button class="pb" data-act="startnow">提前今天開始</button><button class="pb ghost" data-act="settings">設定</button></div>'}
+ const A=monthAgg(t),left=A.n-A.day+1,rem=A.eff-A.spent,todayTx=S.tx.filter(x=>x.date===t),todaySpent=todayTx.reduce((s,x)=>s+x.amount,0);
+ const allow=left>0?(rem+todaySpent)/left:0,todayLeft=allow-todaySpent,dBase=A.eff/A.act,elBefore=Math.max(0,Math.round((parse(t)-parse(A.first))/864e5)),gap=dBase*elBefore-(A.spent-todaySpent);
+ // 找最危險的池
+ let risk=null;
+ S.pools.forEach(pool=>{if(!pool.alloc)return;const p=curPeriod(pool,t),eff=effective(pool,p),sp=spentIn(pool,p),r=eff-sp,st=p.s>S.startDate?p.s:S.startDate,
+  el=Math.round((parse(t)-parse(st))/864e5)+1,ad=activeDays(p),dl=Math.max(1,Math.round((parse(p.e)-parse(t))/864e5)+1),unit=pool.kind==='week'?'這週':'這個月';if(ad<=0)return;
+  if(r<0){const sc=1e9-r;if(!risk||sc>risk.sc)risk={sc,over:true,t:pool.name+' '+unit+'已經超支 '+money(-r)+' 了……剩下 '+dl+' 天先別動它，結算時再決定從哪裡補。'};return}
+  if(el>=2&&sp>0){const pj=sp/el*ad;if(pj>eff*1.05){const sc=pj-eff;if(!risk||sc>risk.sc)risk={sc,t:pool.name+' 照現在的速度'+unit+'會超 '+money(pj-eff)+'。剩 '+dl+' 天，每天控制在 '+money(r/dl)+' 以內就安全。'}}}});
+ curMood=todayLeft<0||(risk&&risk.over)?'sad':risk||gap<0?'worried':'happy';
+ const sv=monthSaved(t),f=S.settings.saveFloor,msgs=[];
+ msgs.push({t:(gap>=0?'比平均進度省了 '+money(gap)+'，所以今天額度提高到 '+money(allow)+'（基準 '+money(dBase)+'）。':'比平均進度多花了 '+money(-gap)+'，今天額度被壓到 '+money(allow)+'（基準 '+money(dBase)+'）。')+(todayLeft<0?' 今天已經超過額度囉。':'')});
+ if(risk)msgs.push({t:risk.t});
+ msgs.push({t:sv>=f?'這個月已經存了 '+money(sv)+'，保底達成！離理想 '+money(S.settings.saveIdeal)+(sv>=S.settings.saveIdeal?' 也達成了，超強！':' 還差 '+money(S.settings.saveIdeal-sv)+'。'):'這個月存了 '+money(sv)+'，離保底 '+money(f)+' 還差 '+money(f-sv)+'。收到錢記得先存起來。',act:sv<f?'gotab':null,data:'save',label:'去寶箱'});
+ const un=varBudget()-S.pools.reduce((s,p)=>s+p.alloc,0);
+ if(Math.abs(un)>=1)msgs.push({t:un>0?'有 '+money(un)+' 零用錢沒分配到任何池子，它不會出現在額度裡喔。':'池子額度加起來比零用錢多 '+money(-un)+'，實際能花的會比畫面上少。',act:'gotab',data:'pools',label:'去調整'});
+ const bdays=S.lastBackup?Math.round((parse(t)-parse(S.lastBackup))/864e5):null;
+ if(S.tx.length>=15&&(bdays==null||bdays>=30))msgs.push({t:(bdays==null?'已經記了 '+S.tx.length+' 筆，還沒備份過。':'距離上次備份 '+bdays+' 天了。')+'資料只存在這支手機，換機就會不見！',act:'backup',label:'現在備份'});
+ h+=scene('<div class="money"><div class="l">今天還能花</div><div class="v'+(todayLeft<0?' neg':'')+'">'+money(todayLeft)+'</div><div class="s">額度 <b>'+money(allow)+'</b> · 已花 <b>'+money(todaySpent)+'</b></div></div>',curMood);
+ h+=dialog(msgs);
  const pend=pendings();
  if(pend.length){const it=pend[0],r=recommend(it);
-  h+='<div class="pend"><div class="h"><span>待結算 · '+esc(it.pool.name)+' '+it.p.label+'</span><span class="num '+(it.diff<0?'neg':'')+'">'+(it.diff>0?'+':'')+money(it.diff)+'</span></div><p>'+esc(r.reason)+'</p><button class="btn" data-act="settle" data-k="'+it.k+'">處理這筆'+(pend.length>1?'（共 '+pend.length+' 筆）':'')+'</button></div>';}
- h+='<div class="orb '+(todayLeft<0?'neg':'')+'"><div class="ring"></div><div class="orbin"><div class="lab"><span>今天還能花</span></div><div class="hero num '+(todayLeft<0?'neg':'')+'" style="font-size:'+(money(todayLeft).length>7?44:54)+'px">'+money(todayLeft)+'</div></div></div>';
- h+='<div class="sub c"><span>今日額度 <b class="num">'+money(allow)+'</b></span><span>已花 <b class="num">'+money(todaySpent)+'</b></span></div>';
- h+='<div class="sub c" style="margin-top:6px"><span>本月還剩 <b class="num">'+money(rem)+'</b></span><span>剩 '+left+' 天</span></div>';
- const sv=monthSaved(t),f=S.settings.saveFloor;
- let say=gap>=0?'比均速領先 '+money(gap)+'，每天額度因此提高到 '+money(allow)+'（基準 '+money(dBase)+'）。':'比均速多花了 '+money(-gap)+'，每天額度被壓到 '+money(allow)+'（基準 '+money(dBase)+'）。';
- say+=sv>=f?' 本月已存 '+money(sv)+'，保底達標。':' 本月已存 '+money(sv)+'，保底還差 '+money(f-sv)+'。';
- h+='<!--P-->';
- h+='<div class="say">'+say+'</div>';
- // 哪個池最危險：已超支，或照這期速度會超
- let risk=null;
- S.pools.forEach(pool=>{if(!pool.alloc)return;const p=curPeriod(pool,t),eff=effective(pool,p),sp=spentIn(pool,p),r=eff-sp,
-  st=p.s>S.startDate?p.s:S.startDate,el=Math.round((parse(t)-parse(st))/864e5)+1,ad=activeDays(p),dl=Math.max(1,Math.round((parse(p.e)-parse(t))/864e5)+1);
-  if(ad<=0)return;const unit=pool.kind==='week'?'這週':'這個月';
-  if(r<0){const sc=1e9-r;if(!risk||sc>risk.sc)risk={sc,txt:esc(pool.name)+' '+unit+'已超支 '+money(-r)+'，剩下 '+dl+' 天盡量別再動它，期末結算時再決定從哪裡補。'};return}
-  if(el>=2&&sp>0){const proj=sp/el*ad;if(proj>eff*1.05){const sc=proj-eff;if(!risk||sc>risk.sc)risk={sc,txt:esc(pool.name)+' 照目前速度'+unit+'會超 '+money(proj-eff)+'。剩 '+dl+' 天，每天控制在 '+money(r/dl)+' 以內就不會爆。'}}}});
- if(risk)h+='<div class="say r">'+risk.txt+'</div>';
- const un=varBudget()-S.pools.reduce((s,p)=>s+p.alloc,0);
- if(Math.abs(un)>=1)h+='<div class="say">'+(un>0?'還有 '+money(un)+' 零用錢沒分配到任何池子，不會出現在額度裡。':'池子額度加起來比零用錢多 '+money(-un)+'，實際可花的會比畫面多。')+' <button data-act="gotab" data-t="pools" style="text-decoration:underline;text-underline-offset:3px">去調整</button></div>';
- const bdays=S.lastBackup?Math.round((parse(t)-parse(S.lastBackup))/864e5):null;
- if(S.tx.length>=15&&(bdays==null||bdays>=30))h+='<div class="say">'+(bdays==null?'已經記了 '+S.tx.length+' 筆，還沒備份過。':'距離上次備份 '+bdays+' 天了。')+'資料只存在這支手機，換機或清除瀏覽器就會不見。 <button data-act="backup" style="text-decoration:underline;text-underline-offset:3px">現在備份</button></div>';
- h+='<div class="sec"><div class="lab"><span>各池水位</span><span>豎線＝時間進度</span></div>';
- S.pools.forEach(pool=>{const p=curPeriod(pool,t),eff=effective(pool,p),sp=spentIn(pool,p),r=eff-sp,dl=Math.max(1,Math.round((parse(p.e)-parse(t))/864e5)+1);
-  h+='<div class="prow"><div class="ph"><span class="pn">'+esc(pool.name)+'</span><span class="pk">'+p.short+'</span><span class="pv num '+(r<0?'neg':'')+'">'+money(r)+'</span></div>'+bar(sp,eff,periodPace(p,t))+'<div class="pm">已花 '+money(sp)+' / 額度 '+money(eff)+' · 剩 '+dl+' 天，約 '+money(Math.max(0,r)/dl)+' / 天</div></div>'});
- h+='</div><div class="sec"><div class="lab"><span>最近紀錄</span><button data-act="hist" style="text-decoration:underline;text-underline-offset:3px;color:var(--ink)">全部紀錄與月回顧</button></div>';
- const rec=S.tx.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,8);
- h+=rec.length?rec.map(x=>{const pl=poolById(x.pool);return'<div class="row tap" data-act="edittx" data-id="'+x.id+'"><span>'+esc(pl?pl.name:'已刪除')+(x.note?' · '+esc(x.note):'')+'<br><span class="m">'+x.date.slice(5).replace('-','/')+'</span></span><span><span class="num">'+money(x.amount)+'</span><span class="x">改</span></span></div>'}).join(''):'<div class="empty">還沒有紀錄。按下方「記一筆」開始。</div>';
- return h+'</div>';
-}
+  h+='<div class="quest px"><div class="qt"><span class="bang">!</span>任務：結算'+(pend.length>1?'（還有 '+pend.length+' 個）':'')+'</div><div class="qn"><span>'+esc(it.pool.name)+' · '+it.p.label+'</span><span class="'+(it.diff<0?'neg':'gold')+'">'+(it.diff>0?'結餘 +':'超支 ')+money(Math.abs(it.diff))+'</span></div><p>'+esc(r.reason)+'</p><button class="pb" data-act="settle" data-k="'+it.k+'">接受任務</button></div>'}
+ // 本月總 HP
+ h+='<div class="h2"><span>本月總 HP</span><span class="r">剩 '+left+' 天</span></div><div class="px cell"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="mute small">本月還剩</span><span class="big'+(rem<0?' neg':'')+'" style="font-size:26px">'+money(rem)+'</span></div>'+hp(rem,A.eff,(A.act-left+1)/A.act,'var(--green)',true)+'<div class="mute small">總額度 '+money(A.eff)+' · 已花 '+money(A.spent)+'</div>'+
+  (!todayTx.length&&G().last!==t?'<div class="btnrow"><button class="pb ghost sm" data-act="nospend">今天沒花錢，打卡！</button></div>':'')+'</div>';
+ // 各池血條
+ h+='<div class="h2"><span>各池 HP</span><span class="r">▼ = 時間進度</span></div><div class="px panel">';
+ S.pools.forEach(pool=>{const p=curPeriod(pool,t),eff=effective(pool,p),sp=spentIn(pool,p),r=eff-sp,dl=Math.max(1,Math.round((parse(p.e)-parse(t))/864e5)+1),c=pcol(pool);
+  h+='<div class="cell pr"><div class="top">'+spr(POT,2,'','color:'+c)+'<span class="nm">'+esc(pool.name)+'</span><span class="tg">'+(pool.kind==='week'?'週 '+p.short.replace('本週 · ',''):'月')+'</span><span class="val'+(r<0?' neg':'')+'">'+money(r)+'</span></div>'+hp(r,eff,periodPace(p,t),c)+'<div class="info">已花 '+money(sp)+' / '+money(eff)+' · 剩 '+dl+' 天，每天約 '+money(Math.max(0,r)/dl)+'</div></div>'});
+ h+='</div>';
+ // 冒險日誌
+ h+='<div class="h2"><span>冒險日誌</span><button data-act="hist">全部紀錄</button></div><div class="px panel">';
+ const rec=S.tx.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,6);
+ h+=rec.length?rec.map(x=>{const pl=poolById(x.pool);return'<div class="lrow tap" data-act="edittx" data-id="'+x.id+'"><span style="display:flex;align-items:center;gap:8px">'+spr(POT,2,'','color:'+(pl?pcol(pl):'#888'))+'<span>'+esc(pl?pl.name:'已刪除')+(x.note?' · '+esc(x.note):'')+'<span class="m">'+dd(x.date)+'</span></span></span><span><span class="neg">-'+money(x.amount)+'</span><span class="x">改</span></span></div>'}).join(''):'<div class="empty">還沒有紀錄。按下面的金幣開始冒險！</div>';
+ return h+'</div>'}
 
+/* ================= 水池 ================= */
 function viewPools(){
- const vb=varBudget(),tot=S.pools.reduce((s,p)=>s+p.alloc,0),un=vb-tot;
- let h='<div class="top"><span class="d">預算池</span><span class="t">'+moonSvg()+'水位</span><button class="gear" data-act="settings">設定</button></div>';
- h+='<div class="lab"><span>可變預算（零用錢'+(S.settings.fixedInside?'扣固定支出':'')+'）</span></div><div class="big num">'+money(vb)+'</div>';
- h+='<div class="sub"><span>已分配 <b class="num">'+money(tot)+'</b></span><span class="'+(un<0?'neg':'')+'">'+(un>=0?'未分配 ':'超配 ')+'<b class="num">'+money(Math.abs(un))+'</b></span></div>';
- h+='<!--P-->';
- h+='<div class="sec"><div class="lab"><span>池子（每月額度）</span></div><div class="pf" style="border-bottom:1px solid var(--ink)"><span class="pm">名稱</span><span class="pm">每月額度</span><span class="pm">結算</span><span></span></div>';
- S.pools.forEach(p=>{h+='<div class="pf"><input data-pf="name" data-id="'+p.id+'" value="'+esc(p.name)+'"><input data-pf="alloc" data-id="'+p.id+'" type="number" inputmode="numeric" value="'+p.alloc+'"><select data-pf="kind" data-id="'+p.id+'"><option value="week"'+(p.kind==='week'?' selected':'')+'>每週</option><option value="month"'+(p.kind==='month'?' selected':'')+'>每月</option></select><button class="x" data-act="delpool" data-id="'+p.id+'">刪</button></div>'});
- h+='<div style="margin-top:14px"><button class="btn line sm" data-act="addpool">＋ 新增池子</button></div>';
- h+='<p class="pm" style="margin-top:12px">每週池：一個月切成 4 週（1–7、8–14、15–21、22–月底），每週結算一次，額度 = 月額度按天數分配。每月池：月底結算。</p></div>';
+ const vb=varBudget(),tot=S.pools.reduce((s,p)=>s+p.alloc,0),un=vb-tot;let h=hud();
+ h+='<div class="px cell"><div class="mute small">每月可分配（零用錢'+(S.settings.fixedInside?'扣掉固定支出':'')+'）</div><div class="big">'+money(vb)+'</div><div class="small" style="margin-top:4px">已分配 '+money(tot)+' · <span class="'+(un<0?'neg':un>0?'gold':'')+'">'+(un>=0?'未分配 ':'超配 ')+money(Math.abs(un))+'</span></div></div>';
+ h+='<div class="h2"><span>池子設定</span><span class="r">每月額度 / 結算</span></div><div class="px panel">';
+ S.pools.forEach(p=>{h+='<div class="pf"><input class="in" data-pf="name" data-id="'+p.id+'" value="'+esc(p.name)+'" style="border-left:6px solid '+pcol(p)+'"><input class="in" data-pf="alloc" data-id="'+p.id+'" type="number" inputmode="numeric" value="'+p.alloc+'"><select class="in" data-pf="kind" data-id="'+p.id+'"><option value="week"'+(p.kind==='week'?' selected':'')+'>每週</option><option value="month"'+(p.kind==='month'?' selected':'')+'>每月</option></select><button class="x" data-act="delpool" data-id="'+p.id+'" aria-label="刪除">✕</button></div>'});
+ h+='<div class="cell"><button class="pb ghost sm" data-act="addpool">＋ 新增池子</button><p class="mute small" style="margin-top:10px">每週池：一個月切 4 週（1–7、8–14、15–21、22–月底），每週結算。每月池：月底結算。</p></div></div>';
  const buf=bufBal();
- h+='<div class="sec"><div class="lab"><span>緩衝池</span></div><div class="big num">'+money(buf)+'</div><p class="pm" style="margin:6px 0 10px">結算時選「放進緩衝池」的錢。專門用來補別的池的超支。</p>'+(buf>0?'<button class="btn line sm" data-act="buf2sav">全部轉進存款</button>':'');
- const bl=S.bufLog.slice().reverse().slice(0,6);
- h+=bl.map(b=>'<div class="row"><span>'+esc(b.note)+'<br><span class="m">'+b.date.slice(5).replace('-','/')+'</span></span><span class="num '+(b.amount<0?'neg':'')+'">'+money(b.amount)+'</span></div>').join('')+'</div>';
+ h+='<div class="h2"><span>緩衝池</span></div><div class="px cell"><div class="big">'+money(buf)+'</div><p class="mute small" style="margin:4px 0 8px">結算時選「放進緩衝池」的錢，專門拿來補別池的超支。</p>'+(buf>0?'<button class="pb ghost sm" data-act="buf2sav">全部轉進寶箱</button>':'')+'</div>';
  const hs=Object.keys(S.settled).filter(k=>S.settled[k].sid&&poolById(k.split('|')[0])).sort((a,b)=>S.settled[a].date<S.settled[b].date?1:-1).slice(0,5);
- if(hs.length)h+='<div class="sec"><div class="lab"><span>最近的結算（選錯可復原）</span></div>'+hs.map(k=>{const r=S.settled[k];return'<div class="row"><span>'+esc(poolById(k.split('|')[0]).name)+' '+plabel(k)+'<br><span class="m">'+(r.diff>0?'結餘 ':'超支 ')+money(Math.abs(r.diff))+' → '+(CH[r.choice]||r.choice)+'</span></span><button class="x" data-act="undo" data-k="'+k+'">復原</button></div>'}).join('')+'</div>';
- const ad=S.adj.filter(a=>a.note!==undefined).slice().reverse().slice(0,8);
- if(ad.length){h+='<div class="sec"><div class="lab"><span>額度調整紀錄</span></div>'+ad.map(a=>{const pl=poolById(a.pool);return'<div class="row"><span>'+esc(pl?pl.name:'?')+' · '+a.period.replace(/^\d+-/,'')+'<br><span class="m">'+esc(a.note||'')+'</span></span><span class="num '+(a.delta<0?'neg':'')+'">'+(a.delta>0?'+':'')+money(a.delta)+'</span></div>'}).join('')+'</div>'}
- return h;
-}
+ if(hs.length)h+='<div class="h2"><span>最近的結算</span><span class="r">選錯可以復原</span></div><div class="px panel">'+hs.map(k=>{const r=S.settled[k];return'<div class="lrow"><span>'+esc(poolById(k.split('|')[0]).name)+' '+plabel(k)+'<span class="m">'+(r.diff>0?'結餘 ':'超支 ')+money(Math.abs(r.diff))+' → '+(CH[r.choice]||r.choice)+'</span></span><button class="pb ghost sm" data-act="undo" data-k="'+k+'">復原</button></div>'}).join('')+'</div>';
+ const ad=S.adj.slice().reverse().slice(0,8);
+ if(ad.length)h+='<div class="h2"><span>額度調整紀錄</span></div><div class="px panel">'+ad.map(a=>{const pl=poolById(a.pool);return'<div class="lrow"><span>'+esc(pl?pl.name:'?')+' · '+a.period.replace(/^\d+-/,'')+'<span class="m">'+esc(a.note||'')+'</span></span><span class="'+(a.delta<0?'neg':'gold')+'">'+(a.delta>0?'+':'')+money(a.delta)+'</span></div>'}).join('')+'</div>';
+ return h}
 
+/* ================= 寶箱（存款） ================= */
 function monthsTo(rem,per){return per>0?Math.ceil(rem/per):null}
 function viewSave(){
- const t=todayStr(),g=S.settings,tot=savedTotal(),rem=Math.max(0,g.goalAmount-tot),sv=monthSaved(t),f=g.saveFloor,ide=g.saveIdeal;
- let h='<div class="top"><span class="d">存款</span><span class="t">'+moonSvg()+'水位</span><button class="gear" data-act="settings">設定</button></div>';
- h+='<div class="lab"><span>'+esc(g.goalName)+'</span><span>目標 '+money(g.goalAmount)+'</span></div><div class="big num">'+money(tot)+'</div>';
- h+='<div class="goal"><i style="width:'+Math.min(100,g.goalAmount?tot/g.goalAmount*100:0)+'%"></i></div><div class="pm">完成 '+Math.round(g.goalAmount?tot/g.goalAmount*100:0)+'% · 還差 '+money(rem)+'</div>';
+ const t=todayStr(),g=S.settings,tot=savedTotal(),rem=Math.max(0,g.goalAmount-tot),sv=monthSaved(t),f=g.saveFloor,ide=g.saveIdeal;let h=hud();
+ h+='<div class="px vault">'+spr(CHEST,5)+'<div style="flex:1;min-width:0"><div class="mute small">'+esc(g.goalName)+'</div><div class="big">'+money(tot)+'</div><div class="mute small">目標 '+money(g.goalAmount)+' · 還差 '+money(rem)+'</div></div></div>';
+ h+='<div class="px cell" style="margin-top:10px">'+hp(tot,g.goalAmount||1,null,'var(--gold)',true)+'<div class="mute small">完成 '+Math.round(g.goalAmount?Math.max(0,tot)/g.goalAmount*100:0)+'%</div></div>';
  const sd=parse(S.startDate),days=Math.max(1,Math.round((parse(t)-sd)/864e5)+1),net=S.deposits.reduce((s,d)=>s+d.amount,0),avg=days>=14?net/days*30.4:0;
- const eta=(l,v)=>{const m=monthsTo(rem,v);return'<div class="row"><span>'+l+'</span><span class="num">'+(rem<=0?'已達成':m==null?'—':m+' 個月')+'</span></div>'};
- h+='<div style="margin-top:8px">'+eta('每月存保底 '+money(f),f)+eta('每月存理想 '+money(ide),ide)+eta('照你目前的速度'+(avg>0?'（月均 '+money(avg)+'）':'（資料不足）'),avg)+'</div>';
- h+='<!--P-->';
- h+='<div class="sec"><div class="lab"><span>本月存款</span><span class="num">'+money(sv)+'</span></div>';
- const sc=Math.max(ide,sv,1);
- h+='<div class="goal" style="margin-bottom:26px"><i style="width:'+Math.max(0,Math.min(100,sv/sc*100))+'%;background:'+(sv>=f?'var(--green)':'var(--ink)')+'"></i><span class="tk" style="left:'+f/sc*100+'%"></span><span class="tkl" style="left:'+f/sc*100+'%">保底 '+money(f)+'</span><span class="tk" style="left:calc('+ide/sc*100+'% - 2px)"></span><span class="tkl" style="left:calc('+Math.min(92,ide/sc*100)+'%)">理想 '+money(ide)+'</span></div>';
- const needF=Math.max(0,f-sv),needI=Math.max(0,ide-sv);
- h+='<p class="say" style="margin-top:6px">'+(needF>0?'保底還差 '+money(needF)+'。收入不固定，收到錢先存保底，再分配給各池。':needI>0?'保底已達標。離理想還差 '+money(needI)+'，有多的收入再補。':'本月存款已達理想額度。')+'</p>';
- h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'+(needF>0?'<button class="btn" data-act="quicksave" data-v="'+needF+'">存保底差額 '+money(needF)+'</button>':'')+(needI>0&&needI!==needF?'<button class="btn line" data-act="quicksave" data-v="'+needI+'">存到理想 '+money(needI)+'</button>':'')+'<button class="btn line" data-act="add" data-kind="sav">自訂存入</button></div></div>';
+ const eta=(l,v)=>{const m=monthsTo(rem,v);return'<div class="lrow"><span>'+l+'</span><span class="gold">'+(rem<=0?'已達成':m==null?'—':m+' 個月')+'</span></div>'};
+ h+='<div class="h2"><span>多久能存到</span></div><div class="px panel">'+eta('每月存保底 '+money(f),f)+eta('每月存理想 '+money(ide),ide)+eta('照目前速度'+(avg>0?'（月均 '+money(avg)+'）':'（資料不足）'),avg)+'</div>';
+ const sc=Math.max(ide,sv,1),needF=Math.max(0,f-sv),needI=Math.max(0,ide-sv);
+ h+='<div class="h2"><span>本月存款</span><span class="r">'+money(sv)+'</span></div><div class="px cell">'+hp(Math.max(0,sv),sc,null,sv>=f?'var(--green)':'var(--blue)',true)+
+  '<div class="ticks"><span style="left:'+Math.min(96,f/sc*100)+'%">▲保底 '+money(f)+'</span><span style="left:'+Math.min(84,ide/sc*100)+'%">▲理想 '+money(ide)+'</span></div>'+
+  '<div class="speech" style="margin-top:12px">'+(needF>0?'保底還差 '+money(needF)+'。收入不固定，收到錢先存保底，再分給各池。':needI>0?'保底達成！離理想還差 '+money(needI)+'。':'這個月存款已達理想額度，超棒！')+'</div>'+
+  '<div class="btnrow">'+(needF>0?'<button class="pb" data-act="quicksave" data-v="'+needF+'">存保底差額 '+money(needF)+'</button>':'')+(needI>0&&needI!==needF?'<button class="pb ghost" data-act="quicksave" data-v="'+needI+'">存到理想 '+money(needI)+'</button>':'')+'<button class="pb ghost" data-act="add" data-kind="sav">自訂存入</button></div></div>';
  const mi=S.income.filter(i=>monthOf(i.date)===monthOf(t));
- h+='<div class="sec"><div class="lab"><span>本月收入（不固定）</span><span class="num">'+money(mi.reduce((s,i)=>s+i.amount,0))+'</span></div>';
- h+=mi.length?mi.slice().reverse().map(i=>'<div class="row"><span>'+esc(i.note||'收入')+'<br><span class="m">'+i.date.slice(5).replace('-','/')+'</span></span><span><span class="num">'+money(i.amount)+'</span><button class="x" data-act="delinc" data-id="'+i.id+'">刪</button></span></div>').join(''):'<div class="empty">本月還沒記收入。</div>';
- h+='<button class="btn line sm" style="margin-top:10px" data-act="add" data-kind="inc">＋ 記一筆收入</button></div>';
- h+='<div class="sec"><div class="lab"><span>存款紀錄</span></div>';
+ h+='<div class="h2"><span>本月收入</span><span class="r">'+money(mi.reduce((s,i)=>s+i.amount,0))+'</span></div><div class="px panel">'+(mi.length?mi.slice().reverse().map(i=>'<div class="lrow"><span>'+esc(i.note||'收入')+'<span class="m">'+dd(i.date)+'</span></span><span><span class="gold">+'+money(i.amount)+'</span><button class="x" data-act="delinc" data-id="'+i.id+'">刪</button></span></div>').join(''):'<div class="empty">本月還沒記收入。</div>')+'<div class="cell"><button class="pb ghost sm" data-act="add" data-kind="inc">＋ 記一筆收入</button></div></div>';
  const ds=S.deposits.slice().reverse().slice(0,10);
- h+=ds.length?ds.map(d=>'<div class="row"><span>'+esc(d.note||'存入')+'<br><span class="m">'+d.date.slice(5).replace('-','/')+'</span></span><span><span class="num '+(d.amount<0?'neg':'')+'">'+money(d.amount)+'</span><button class="x" data-act="deldep" data-id="'+d.id+'">刪</button></span></div>').join(''):'<div class="empty">還沒有存款紀錄。</div>';
- return h+'</div>';
-}
+ h+='<div class="h2"><span>寶箱紀錄</span></div><div class="px panel">'+(ds.length?ds.map(d=>'<div class="lrow"><span>'+esc(d.note||'存入')+'<span class="m">'+dd(d.date)+'</span></span><span><span class="'+(d.amount<0?'neg':'gold')+'">'+(d.amount>0?'+':'')+money(d.amount)+'</span><button class="x" data-act="deldep" data-id="'+d.id+'">刪</button></span></div>').join(''):'<div class="empty">寶箱還是空的。</div>')+'</div>';
+ return h}
 
+/* ================= 分析 ================= */
 const CH={save:'存下來',buffer:'進緩衝池',spread:'平攤',pool:'轉到其他池',savings:'動用存款',ignore:'不處理',none:'剛好'};
 function viewStats(){
- const t=todayStr();let h='<div class="top"><span class="d">分析</span><span class="t">'+moonSvg()+'水位</span><button class="gear" data-act="settings">設定</button></div>';
+ const t=todayStr(),g=G();let h=hud();
+ const l=lvOf(g.xp);
+ h+='<div class="px vault">'+bunny('happy',4)+'<div style="flex:1"><div class="gold" style="font-size:20px">月兔 Lv.'+l+'</div><div class="mute small">總經驗 '+g.xp+' · 最長連續 '+g.best+' 天</div><div class="mute small">記帳 +10、結算 +30、徽章 +50</div></div></div>';
+ h+='<div class="h2"><span>徽章</span><span class="r">'+BADGES.filter(b=>g.badges[b[0]]).length+' / '+BADGES.length+'</span></div><div class="px badges">'+BADGES.map(b=>'<div class="bd'+(g.badges[b[0]]?'':' off')+'" title="'+b[2]+'">'+spr(MEDAL,3)+'<span>'+b[1]+'</span></div>').join('')+'</div>';
  const A=monthAgg(t),el=Math.max(1,Math.round((parse(t)-parse(A.first))/864e5)+1);
- h+='<!--P-->';
- h+='<div class="lab" style="margin-top:18px"><span>月底預測（照目前節奏）</span></div>';
- if(el<3)h+='<div class="empty">記滿 3 天後開始預測。</div>';
- else{let tl=0;
-  const rows=S.pools.map(pool=>{let eff=0,sp=0;periodsIn(pool,A.y,A.m).forEach(p=>{if(activeDays(p)>0)eff+=effective(pool,p);sp+=spentIn(pool,p)});
-   const proj=sp/el*A.act,diff=eff-proj;tl+=diff;
-   return'<div class="row"><span>'+esc(pool.name)+'<br><span class="m">已花 '+money(sp)+' → 預估 '+money(proj)+' / 額度 '+money(eff)+'</span></span><span class="num '+(diff<0?'neg':'')+'">'+(diff>=0?'+':'')+money(diff)+'</span></div>'}).join('');
-  h+=rows+'<div class="row" style="border-bottom:2px solid var(--ink)"><b>合計預估月底結餘</b><b class="num '+(tl<0?'neg':'')+'">'+(tl>=0?'+':'')+money(tl)+'</b></div>';
-  h+='<p class="say">'+(tl>=0?'照這個速度月底大約會剩 '+money(tl)+'，可以直接存下來。':'照這個速度月底會超支約 '+money(-tl)+'，建議從現在開始把每天額度抓緊一點。')+'</p>';}
- // 錢花在哪＋和上個月比
- const py=A.m===1?A.y-1:A.y,pm=A.m===1?12:A.m-1,spm=(pool,y,m)=>periodsIn(pool,y,m).reduce((s,p)=>s+spentIn(pool,p),0);
- const shares=S.pools.map(pool=>({pool,cur:spm(pool,A.y,A.m),prev:spm(pool,py,pm)})).sort((a,b)=>b.cur-a.cur),tot=shares.reduce((s,x)=>s+x.cur,0),ptot=shares.reduce((s,x)=>s+x.prev,0);
- h+='<div class="sec"><div class="lab"><span>本月錢花在哪</span><span>'+(ptot>0?'和上月同期比':'')+'</span></div>';
- if(!tot)h+='<div class="empty">本月還沒有支出。</div>';
- else{h+=shares.filter(x=>x.cur>0||x.prev>0).map(x=>{const pc=tot?x.cur/tot*100:0;let cmp='';
-   if(ptot>0){const pp=x.prev*(el/A.act);if(pp>0){const ch=(x.cur-pp)/pp*100;cmp=(ch>=0?'+':'')+Math.round(ch)+'%'}else if(x.cur>0)cmp='新'}
-   return'<div style="padding:9px 0;border-bottom:1px solid var(--rule)"><div class="ph"><span class="pn" style="font-size:14px">'+esc(x.pool.name)+'</span><span class="pk">'+Math.round(pc)+'%'+(cmp?' · '+cmp:'')+'</span><span class="num">'+money(x.cur)+'</span></div><div class="bar" style="margin:7px 0 0"><i style="width:'+pc+'%"></i></div></div>'}).join('');}
- const items={};S.tx.filter(x=>monthOf(x.date)===monthOf(t)&&x.date>=S.startDate).forEach(x=>{const k=(x.note||'').trim();if(!k)return;const o=items[k]=items[k]||{n:0,s:0};o.n++;o.s+=x.amount});
- const top=Object.keys(items).map(k=>({k,...items[k]})).sort((a,b)=>b.s-a.s).slice(0,5);
- if(top.length)h+='<div class="lab" style="margin-top:16px"><span>本月花最多的項目（依備註）</span></div>'+top.map(x=>'<div class="row"><span>'+esc(x.k)+'<br><span class="m">'+x.n+' 次，平均 '+money(x.s/x.n)+'</span></span><span class="num">'+money(x.s)+'</span></div>').join('');
+ h+='<div class="h2"><span>月底預測</span><span class="r">照目前節奏</span></div><div class="px panel">';
+ if(t<S.startDate||el<3)h+='<div class="empty">記滿 3 天後開始預測。</div>';
+ else{let tl=0;h+=S.pools.map(pool=>{let eff=0,sp=0;periodsIn(pool,A.y,A.m).forEach(p=>{if(activeDays(p)>0)eff+=effective(pool,p);sp+=spentIn(pool,p)});const pj=sp/el*A.act,df=eff-pj;tl+=df;
+   return'<div class="lrow"><span>'+esc(pool.name)+'<span class="m">已花 '+money(sp)+' → 預估 '+money(pj)+' / '+money(eff)+'</span></span><span class="'+(df<0?'neg':'gold')+'">'+(df>=0?'+':'')+money(df)+'</span></div>'}).join('');
+  h+='<div class="lrow" style="background:var(--panel2)"><span>合計月底結餘</span><span class="'+(tl<0?'neg':'gold')+'" style="font-size:20px">'+(tl>=0?'+':'')+money(tl)+'</span></div>';}
  h+='</div>';
- h+='<div class="sec"><div class="lab"><span>一週哪天花最多</span></div>';
- if(S.tx.length<3)h+='<div class="empty">紀錄還不夠，多記幾天就會看到節奏。</div>';
- else{const sums=Array(7).fill(0),cnt=Array(7).fill(0),first=S.tx.reduce((m,x)=>x.date<m?x.date:m,S.startDate<t?S.startDate:t);
-  for(let d=parse(first);fmt(d)<=t;d.setDate(d.getDate()+1))cnt[d.getDay()]++;
-  S.tx.forEach(x=>{sums[parse(x.date).getDay()]+=x.amount});
+ const py=A.m===1?A.y-1:A.y,pm=A.m===1?12:A.m-1,spm=(pool,y,m)=>periodsIn(pool,y,m).reduce((s,p)=>s+spentIn(pool,p),0);
+ const sh=S.pools.map(pool=>({pool,cur:spm(pool,A.y,A.m),prev:spm(pool,py,pm)})).sort((a,b)=>b.cur-a.cur),tot=sh.reduce((s,x)=>s+x.cur,0),ptot=sh.reduce((s,x)=>s+x.prev,0);
+ h+='<div class="h2"><span>錢花在哪</span><span class="r">'+(ptot>0?'和上月同期比':'本月')+'</span></div><div class="px panel">';
+ if(!tot)h+='<div class="empty">本月還沒有支出。</div>';
+ else h+=sh.filter(x=>x.cur>0||x.prev>0).map(x=>{const pc=x.cur/tot*100;let cmp='';if(ptot>0){const pp=x.prev*(el/A.act);if(pp>0){const ch=(x.cur-pp)/pp*100;cmp=(ch>=0?'+':'')+Math.round(ch)+'%'}else if(x.cur>0)cmp='新'}
+  return'<div class="cell pr"><div class="top"><span>'+esc(x.pool.name)+'</span><span class="tg">'+Math.round(pc)+'%'+(cmp?' · '+cmp:'')+'</span><span class="val" style="font-size:16px">'+money(x.cur)+'</span></div>'+hp(x.cur,tot,null,pcol(x.pool))+'</div>'}).join('');
+ h+='</div>';
+ const items={};S.tx.filter(x=>monthOf(x.date)===monthOf(t)&&x.date>=S.startDate).forEach(x=>{const k=(x.note||'').trim();if(!k)return;const o=items[k]=items[k]||{n:0,s:0};o.n++;o.s+=x.amount});
+ const top=Object.keys(items).map(k=>Object.assign({k},items[k])).sort((a,b)=>b.s-a.s).slice(0,5);
+ if(top.length)h+='<div class="h2"><span>花最多的項目</span><span class="r">依備註</span></div><div class="px panel">'+top.map((x,i)=>'<div class="lrow"><span><span class="gold">'+(i+1)+'.</span> '+esc(x.k)+'<span class="m">'+x.n+' 次，平均 '+money(x.s/x.n)+'</span></span><span>'+money(x.s)+'</span></div>').join('')+'</div>';
+ h+='<div class="h2"><span>一週哪天花最多</span></div><div class="px panel">';
+ const txs=S.tx.filter(x=>x.date>=S.startDate);
+ if(txs.length<3)h+='<div class="empty">紀錄還不夠，多記幾天就會看到節奏。</div>';
+ else{const sums=Array(7).fill(0),cnt=Array(7).fill(0),first=txs.reduce((m,x)=>x.date<m?x.date:m,t);
+  for(let x=parse(first);fmt(x)<=t;x.setDate(x.getDate()+1))cnt[x.getDay()]++;
+  txs.forEach(x=>{sums[parse(x.date).getDay()]+=x.amount});
   const av=sums.map((s,i)=>s/Math.max(1,cnt[i])),mx=Math.max(...av,1),hi=av.indexOf(Math.max(...av));
-  h+='<div class="wk">'+av.map((v,i)=>'<div class="'+(i===hi?'hi':'')+'"><span class="num">'+(v?Math.round(v):'')+'</span><i style="height:'+Math.max(2,v/mx*70)+'px"></i>'+WD[i]+'</div>').join('')+'</div><p class="say">平均每個週'+WD[hi]+'花最多（約 '+money(av[hi])+'），遇到那天可以先預留額度。</p>';}
- h+='</div><div class="sec"><div class="lab"><span>預算校準建議</span></div>';
- const tips=[];
- S.pools.forEach(pool=>{const rs=Object.keys(S.settled).filter(k=>k.startsWith(pool.id+'|')).map(k=>S.settled[k]).filter(r=>r.eff>0&&!r.arch);
+  h+='<div class="wk">'+av.map((v,i)=>'<div class="'+(i===hi?'hi':'')+'"><span>'+(v?Math.round(v):'')+'</span><i style="height:'+Math.max(3,Math.round(v/mx*80/4)*4)+'px"></i>'+WD[i]+'</div>').join('')+'</div><div class="cell small">平均每個週'+WD[hi]+'花最多（約 '+money(av[hi])+'），那天可以先預留額度。</div>'}
+ h+='</div>';
+ const tips=[];S.pools.forEach(pool=>{const rs=Object.keys(S.settled).filter(k=>k.startsWith(pool.id+'|')).map(k=>S.settled[k]).filter(r=>r.eff>0&&!r.arch);
   if(rs.length<2)return;const sd=rs.reduce((s,r)=>s+r.diff,0),se=rs.reduce((s,r)=>s+r.eff,0),ratio=sd/se;
-  if(ratio<-.08)tips.push(esc(pool.name)+' 近 '+rs.length+' 期平均超支 '+Math.round(-ratio*100)+'%，預算可能設太緊。建議每月調高約 '+money(-ratio*pool.alloc)+'。');
-  else if(ratio>.2)tips.push(esc(pool.name)+' 近 '+rs.length+' 期平均剩 '+Math.round(ratio*100)+'%，預算偏寬。可以調低約 '+money(ratio*pool.alloc*.7)+'，多存一點。')});
- h+=tips.length?tips.map(x=>'<div class="say" style="margin-bottom:10px">'+x+'</div>').join(''):'<div class="empty">結算滿 2 期後，這裡會告訴你哪個池預算設得不合理。</div>';
- h+='</div><div class="sec"><div class="lab"><span>你的結算習慣</span></div>';
- const sv=Object.values(S.settled).filter(r=>r.diff!==0),cnt=(sg)=>{const o={};sv.filter(r=>Math.sign(r.diff)===sg).forEach(r=>{o[r.choice]=(o[r.choice]||0)+1});return Object.keys(o).map(k=>(CH[k]||k)+' ×'+o[k]).join('、')||'尚無'};
- h+='<div class="row"><span>有結餘時</span><span>'+cnt(1)+'</span></div><div class="row"><span>超支時</span><span>'+cnt(-1)+'</span></div></div>';
- return h;
-}
+  if(ratio<-.08)tips.push(esc(pool.name)+' 近 '+rs.length+' 期平均超支 '+Math.round(-ratio*100)+'%，預算可能設太緊，建議每月調高約 '+money(-ratio*pool.alloc)+'。');
+  else if(ratio>.2)tips.push(esc(pool.name)+' 近 '+rs.length+' 期平均剩 '+Math.round(ratio*100)+'%，預算偏寬，可以調低約 '+money(ratio*pool.alloc*.7)+' 多存一點。')});
+ h+='<div class="h2"><span>預算校準</span></div><div class="px panel">'+(tips.length?tips.map(x=>'<div class="cell small">'+x+'</div>').join(''):'<div class="empty">結算滿 2 期後，這裡會告訴你哪個池預算設得不合理。</div>')+'</div>';
+ const sv=Object.values(S.settled).filter(r=>r.diff!==0),cnt=sg=>{const o={};sv.filter(r=>Math.sign(r.diff)===sg).forEach(r=>{o[r.choice]=(o[r.choice]||0)+1});return Object.keys(o).map(k=>(CH[k]||k)+' ×'+o[k]).join('、')||'尚無'};
+ h+='<div class="h2"><span>結算習慣</span></div><div class="px panel"><div class="lrow"><span>有結餘時</span><span class="small">'+cnt(1)+'</span></div><div class="lrow"><span>超支時</span><span class="small">'+cnt(-1)+'</span></div></div>';
+ return h}
 
-/* ---------- 渲染與互動 ---------- */
-function render(){
- ver++;
- const v={today:viewToday,pools:viewPools,save:viewSave,stats:viewStats}[tab]();
- const i=v.indexOf('<!--P-->');$('#app').innerHTML=i<0?'<div class="stage">'+v+'</div>':'<div class="stage">'+v.slice(0,i)+'</div><div class="fade"></div><div class="paper">'+v.slice(i+8)+'</div>';
- const T=[['today','今天'],['pools','水池'],['add','記一筆'],['save','存款'],['stats','分析']];
- $('#tabs').innerHTML=T.map(x=>x[0]==='add'?'<button class="add" data-act="add" data-kind="exp">記一筆</button>':'<button class="'+(tab===x[0]?'on':'')+'" data-tab="'+x[0]+'">'+x[1]+'</button>').join('');
-}
-function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
-// 彈出視窗接上返回鍵：Android 返回 / iOS 手勢會先關視窗
+/* ================= 渲染 ================= */
+function render(){ver++;
+ const v={today:viewToday,pools:viewPools,save:viewSave,stats:viewStats}[tab]();$('#app').innerHTML=v;
+ const T=[['today','今天',HOUSE],['pools','水池',POT],null,['save','寶箱',CHESTI],['stats','分析',CHART]];
+ $('#tabs').innerHTML=T.map(x=>x?'<button class="'+(tab===x[0]?'on':'')+'" data-tab="'+x[0]+'">'+spr(x[2],2)+'<span>'+x[1]+'</span></button>':'<button class="add" data-act="add" data-kind="exp" aria-label="記一筆"><span class="coin">＋</span><span>記帳</span></button>').join('');
+ startType()}
+
+/* ================= 視窗 ================= */
 let sheetOpen=false,selfPop=0;
-function sheet(html){$('#layer').innerHTML='<div class="back" data-act="close"></div><div class="sheet" role="dialog">'+html+'</div>';document.body.classList.add('lock');
+function sheet(html){$('#layer').innerHTML='<div class="back" data-act="close"></div><div class="sheet px" role="dialog">'+html+'</div>';document.body.classList.add('lock');
  if(!sheetOpen){sheetOpen=true;try{history.pushState({sheet:1},'')}catch(e){}}}
 function closeSheet(){$('#layer').innerHTML='';document.body.classList.remove('lock');if(sheetOpen){sheetOpen=false;selfPop++;try{history.back()}catch(e){selfPop--}}}
 window.addEventListener('popstate',()=>{if(selfPop>0){selfPop--;return}if(sheetOpen){sheetOpen=false;$('#layer').innerHTML='';document.body.classList.remove('lock')}});
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&sheetOpen){closeSheet();return}
- if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.closest('.sheet')&&$('[data-act=saveadd]')){e.preventDefault();doAdd()}});
-// 跨日自動更新（app 放在背景過夜再打開）
-let lastDay=todayStr();
-function dayCheck(){if(todayStr()!==lastDay){lastDay=todayStr();if(!sheetOpen)render()}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
-setInterval(dayCheck,60000);
 const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
 
-let addKind='exp',addPool=null,editId=null;
+/* ---- 記一筆：像素鍵盤 ---- */
+let addKind='exp',addPool=null,editId=null,amtStr='';
 function favs(){const m={};S.tx.forEach(x=>{if(!x.note||!poolById(x.pool))return;const k=x.pool+'|'+x.note;const o=m[k]=m[k]||{pool:x.pool,note:x.note,n:0,amt:0};o.n++;o.amt=x.amount});return Object.values(m).filter(f=>f.n>=2).sort((a,b)=>b.n-a.n).slice(0,6)}
+function amtHtml(){return(amtStr?'$'+Number(amtStr).toLocaleString('en-US'):'<span class="mute">$0</span>')+'<span class="cur"></span>'}
 function openAdd(kind,id){
  editId=id||null;const ex=editId?S.tx.find(x=>x.id===editId):null;
  if(ex){kind='exp';addPool=ex.pool}
- addKind=kind;if(!addPool||!poolById(addPool))addPool=S.pools[0]&&S.pools[0].id;
- const t=ex?ex.date:todayStr(),fv=!ex&&kind==='exp'?favs():[];
- sheet((ex?'<h3><span>修改支出</span><button data-act="close">關閉</button></h3>':'<div class="seg"><button data-kind="exp" class="'+(kind==='exp'?'on':'')+'">支出</button><button data-kind="inc" class="'+(kind==='inc'?'on':'')+'">收入</button><button data-kind="sav" class="'+(kind==='sav'?'on':'')+'">存入</button></div>')+
- (fv.length?'<label class="l">常用（點一下帶入）</label><div class="chips" style="margin:6px 0 4px">'+fv.map((f,i)=>'<button class="fchip" data-act="fav" data-i="'+i+'">'+esc(f.note)+' '+money(f.amt)+'</button>').join('')+'</div>':'')+
- '<input id="a-amt" class="amt num" type="number" inputmode="decimal" placeholder="0" value="'+(ex?ex.amount:'')+'">'+
- (kind==='exp'?'<div class="chips">'+S.pools.map(p=>'<button class="chip '+(p.id===addPool?'on':'')+'" data-pool="'+p.id+'">'+esc(p.name)+'</button>').join('')+'</div>':'<div style="height:14px"></div>')+
- '<input id="a-note" class="fld" placeholder="備註（選填，常用的會自動記住）" value="'+(ex?esc(ex.note):'')+'"><label class="l">日期</label><input id="a-date" class="fld" type="date" value="'+t+'">'+
- '<div style="display:flex;gap:8px"><button class="btn" data-act="saveadd">儲存</button><button class="btn line" data-act="close">取消</button>'+(ex?'<button class="btn line" style="margin-left:auto;color:var(--red);border-color:var(--red)" data-act="deltx">刪除</button>':'')+'</div>');
- setTimeout(()=>{const e=$('#a-amt');e&&!ex&&e.focus()},50);
-}
+ addKind=kind;if(!addPool||!poolById(addPool))addPool=S.pools[0]&&S.pools[0].id;amtStr=ex?String(ex.amount):'';
+ const t=ex?ex.date:todayStr(),fv=!ex&&kind==='exp'?favs():[],title={exp:'支出',inc:'收入',sav:'存入寶箱'}[kind];
+ let h='<h3><span>'+(ex?'修改支出':'記一筆')+'</span><button data-act="close">關閉</button></h3>';
+ if(!ex)h+='<div class="tabs3">'+[['exp','支出'],['inc','收入'],['sav','存入']].map(x=>'<button data-kind="'+x[0]+'" class="'+(kind===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
+ if(fv.length)h+='<div class="favs">'+fv.map((f,i)=>'<button data-act="fav" data-i="'+i+'">'+esc(f.note)+' '+money(f.amt)+'</button>').join('')+'</div>';
+ h+='<div class="amtd"><span class="lb">'+title+'</span><span id="amtv" style="display:flex;align-items:center">'+amtHtml()+'</span></div>';
+ if(kind==='exp')h+='<div class="pick">'+S.pools.map(p=>'<button class="'+(p.id===addPool?'on':'')+'" data-pool="'+p.id+'"><span class="sw" style="background:'+pcol(p)+'"></span>'+esc(p.name)+'</button>').join('')+'</div>';
+ h+='<div class="kp">'+['1','2','3','4','5','6','7','8','9','00','0','⌫'].map(k=>'<button class="pb ghost" data-act="key" data-k="'+k+'">'+k+'</button>').join('')+'</div>';
+ h+='<div class="two"><input id="a-note" class="in" placeholder="備註（選填）" value="'+(ex?esc(ex.note):'')+'"><input id="a-date" class="in" type="date" value="'+t+'"></div>';
+ h+='<div class="btnrow"><button class="pb wide" data-act="saveadd" style="font-size:18px;padding:12px">確定</button>'+(ex?'<button class="pb red wide" data-act="deltx">刪除這筆</button>':'')+'</div>';
+ sheet(h)}
+function pressKey(k){if(k==='⌫')amtStr=amtStr.slice(0,-1);else if(amtStr.length<8){amtStr=(amtStr+k).replace(/^0+/,'')}const e=$('#amtv');if(e)e.innerHTML=amtHtml()}
 function doAdd(){
- const amt=num($('#a-amt').value),date=$('#a-date').value||todayStr(),note=$('#a-note').value.trim();
- if(amt<=0){toast('請輸入金額');return}
+ const amt=Math.round(num(amtStr)),date=($('#a-date')&&$('#a-date').value)||todayStr(),note=($('#a-note')&&$('#a-note').value.trim())||'';
+ if(amt<=0){toast('先用鍵盤輸入金額');return}
  if(editId){const ex=S.tx.find(x=>x.id===editId);let ro=false;if(ex){ro=reopen(ex.pool,ex.date);ex.amount=amt;ex.date=date;ex.note=note;ex.pool=addPool;ro=reopen(ex.pool,ex.date)||ro}editId=null;save();closeSheet();render();toast(ro?'已修改，該期重新列入待結算':'已修改');return}
- if(addKind==='exp'){if(!addPool){toast('請先建立池子');return}S.tx.push({id:uid(),date,pool:addPool,amount:amt,note});const ro=reopen(addPool,date);save();
-  const pl=poolById(addPool),p=periodOf(pl,date),r=effective(pl,p)-spentIn(pl,p);closeSheet();render();buzz();toast(ro?'這期已結算過，已重新列入待結算':pl.name+(p.e<todayStr()?' '+p.label:'')+' 剩 '+money(r));return}
- if(addKind==='inc'){S.income.push({id:uid(),date,amount:amt,note});save();closeSheet();tab='save';render();toast('已記收入。先存保底吧');return}
- S.deposits.push({id:uid(),date,amount:amt,note:note||'存入'});save();closeSheet();render();toast('已存入 '+money(amt));
-}
+ const first=checkin(),xp=recXp();
+ if(addKind==='exp'){if(!addPool){toast('請先建立池子');return}S.tx.push({id:uid(),date,pool:addPool,amount:amt,note});const ro=reopen(addPool,date);gain(xp,true);save();
+  const pl=poolById(addPool),p=periodOf(pl,date),r=effective(pl,p)-spentIn(pl,p);closeSheet();render();buzz();coinBurst();hop();fx('-'+money(amt),'minus');setTimeout(()=>fx('+'+xp+' EXP'),350);
+  toast(ro?'這期已結算過，已重新列入待結算':pl.name+(p.e<todayStr()?' '+p.label:'')+' 剩 '+money(r)+(first&&streakNow()>1?' · 連續 '+streakNow()+' 天！':''));checkBadges();return}
+ if(addKind==='inc'){S.income.push({id:uid(),date,amount:amt,note});gain(xp,true);save();closeSheet();tab='save';render();fx('+'+money(amt),'');toast('收到錢了！記得先存保底');checkBadges();return}
+ S.deposits.push({id:uid(),date,amount:amt,note:note||'存入'});gain(xp,true);save();closeSheet();render();coinBurst();fx('寶箱 +'+money(amt),'');checkBadges()}
+
+/* ---- 歷史紀錄 ---- */
 function openHistory(ym){
  const hm=ym||monthOf(todayStr()),a=hm.split('-').map(Number),y=a[0],m=a[1];
  const prev=m===1?(y-1)+'-12':y+'-'+pad(m-1),next=m===12?(y+1)+'-01':y+'-'+pad(m+1);
- let h='<h3><button data-act="hist" data-m="'+prev+'">‹ 上月</button><span>'+y+' 年 '+m+' 月回顧</span><button data-act="hist" data-m="'+next+'">下月 ›</button></h3>';
- const tx=S.tx.filter(x=>monthOf(x.date)===hm).sort((p,q)=>p.date<q.date?1:p.date>q.date?-1:0),spent=tx.reduce((s,x)=>s+x.amount,0);
+ let h='<h3><button data-act="hist" data-m="'+prev+'">◀ 上月</button><span>'+y+' 年 '+m+' 月</span><button data-act="hist" data-m="'+next+'">下月 ▶</button></h3>';
+ const tx=S.tx.filter(x=>monthOf(x.date)===hm).sort((p,q)=>p.date<q.date?1:p.date>q.date?-1:0),spent=tx.filter(x=>x.date>=S.startDate).reduce((s,x)=>s+x.amount,0);
  const inc=S.income.filter(i=>monthOf(i.date)===hm).reduce((s,i)=>s+i.amount,0),sv=monthSaved(hm+'-01');
- h+='<div class="sub" style="margin:0 0 6px"><span>支出 <b class="num">'+money(spent)+'</b></span><span>收入 <b class="num">'+money(inc)+'</b></span><span>存款 <b class="num">'+money(sv)+'</b></span></div>';
- h+=S.pools.map(pool=>{let eff=0,sp=0;periodsIn(pool,y,m).forEach(p=>{if(activeDays(p)>0)eff+=effective(pool,p);sp+=spentIn(pool,p)});
-  return'<div class="row"><span>'+esc(pool.name)+'<br><span class="m">額度 '+money(eff)+'</span></span><span class="num '+(sp>eff&&eff>0?'neg':'')+'">'+money(sp)+'</span></div>'}).join('');
- h+='<div class="lab" style="margin-top:16px"><span>明細（點「改」可修改）</span></div>';
- h+=tx.length?tx.map(x=>{const pl=poolById(x.pool);return'<div class="row tap" data-act="edittx" data-id="'+x.id+'"><span>'+esc(pl?pl.name:'已刪除')+(x.note?' · '+esc(x.note):'')+'<br><span class="m">'+x.date.slice(5).replace('-','/')+' 週'+WD[parse(x.date).getDay()]+(x.date<S.startDate?' · 起算日前，不計入':'')+'</span></span><span><span class="num">'+money(x.amount)+'</span><span class="x">改</span></span></div>'}).join(''):'<div class="empty">這個月沒有支出紀錄。</div>';
- sheet(h);
-}
+ h+='<div class="two" style="grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:10px"><div><div class="mute small">支出</div><div class="neg">'+money(spent)+'</div></div><div><div class="mute small">收入</div><div class="gold">'+money(inc)+'</div></div><div><div class="mute small">存款</div><div class="gold">'+money(sv)+'</div></div></div>';
+ h+='<div class="px panel" style="background:var(--night)">'+S.pools.map(pool=>{let eff=0,sp=0;periodsIn(pool,y,m).forEach(p=>{if(activeDays(p)>0)eff+=effective(pool,p);sp+=spentIn(pool,p)});
+  return'<div class="lrow"><span>'+esc(pool.name)+'<span class="m">額度 '+money(eff)+'</span></span><span class="'+(sp>eff&&eff>0?'neg':'')+'">'+money(sp)+'</span></div>'}).join('')+'</div>';
+ h+='<div class="mute small" style="margin:12px 2px 6px">明細（點一下可修改）</div><div class="px panel" style="background:var(--night)">';
+ h+=tx.length?tx.map(x=>{const pl=poolById(x.pool);return'<div class="lrow tap" data-act="edittx" data-id="'+x.id+'"><span>'+esc(pl?pl.name:'已刪除')+(x.note?' · '+esc(x.note):'')+'<span class="m">'+dd(x.date)+' 週'+WD[parse(x.date).getDay()]+(x.date<S.startDate?' · 起算日前，不計入':'')+'</span></span><span>'+money(x.amount)+'<span class="x">改</span></span></div>'}).join(''):'<div class="empty">這個月沒有支出紀錄。</div>';
+ sheet(h+'</div>')}
 function plabel(k){const a=k.split('|')[1].split('-'),m=+a[1];return a[2]?m+'月第'+a[2].slice(1)+'週':m+'月'}
 function csvDownload(){
  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',rows=[];
@@ -476,102 +614,108 @@ function csvDownload(){
  S.income.forEach(x=>rows.push([x.date,'收入','',x.amount,x.note]));
  S.deposits.forEach(x=>rows.push([x.date,'存款','',x.amount,x.note]));
  rows.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);rows.unshift(['日期','類型','池子','金額','備註']);
- const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
- a.href=URL.createObjectURL(blob);a.download='水位-'+todayStr()+'.csv';document.body.appendChild(a);a.click();a.remove();
-}
+ downloadFile('水位-'+todayStr()+'.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv;charset=utf-8')}
+
+/* ---- 結算 ---- */
 function openSettle(k){
  const it=pendings().find(x=>x.k===k);if(!it){closeSheet();render();return}
- const{pool,p,diff}=it,r=recommend(it),amt=Math.abs(diff),others=otherState(pool),buf=bufBal();
- const unit=pool.kind==='week'?'週':'個月',ns=nextPeriods(pool,p,pool.kind==='week'?3:1);
- const o=(c,tg,title,desc,dis)=>'<button class="opt '+((r.choice===c&&(r.target||'')===(tg||''))?'rec':'')+'" '+(dis?'disabled ':'')+'data-act="dosettle" data-k="'+k+'" data-c="'+c+'" data-t="'+(tg||'')+'"><b><span>'+title+'</span>'+((r.choice===c&&(r.target||'')===(tg||''))?'<span class="tag">建議</span>':'')+'</b><span>'+desc+'</span></button>';
- let h='<h3><span>結算 · '+esc(pool.name)+' '+p.label+'</span><button data-act="close">關閉</button></h3><div class="big num '+(diff<0?'neg':'')+'">'+(diff>0?'結餘 ':'超支 ')+money(amt)+'</div><p class="say" style="margin:10px 0 14px">'+esc(r.reason)+'</p>';
- if(diff>0){
-  h+=o('save','','存下來（進存款）','保底 '+money(S.settings.saveFloor)+'，本月已存 '+money(monthSaved()));
-  h+=o('buffer','','放進緩衝池','目前 '+money(buf)+'，用來補之後的超支');
-  h+=o('spread','','平攤到之後 '+ns.length+' '+unit,'每期多 '+money(amt/ns.length));
-  others.forEach(x=>{h+=o('pool',x.x.id,'補給 '+esc(x.x.name),x.cp.short+' 目前剩 '+money(x.rem))});
- }else{
-  h+=o('buffer','','從緩衝池扣','目前 '+money(buf),buf<amt);
-  h+=o('spread','','平攤到之後 '+ns.length+' '+unit,'每期少 '+money(amt/ns.length));
+ const{pool,p,diff}=it,r=recommend(it),amt=Math.abs(diff),others=otherState(pool),buf=bufBal(),unit=pool.kind==='week'?'週':'個月',ns=nextPeriods(pool,p,pool.kind==='week'?3:1);
+ const o=(c,tg,title,desc,dis)=>{const rec=r.choice===c&&(r.target||'')===(tg||'');return'<button class="'+(rec?'rec':'')+'" '+(dis?'disabled ':'')+'data-act="dosettle" data-k="'+k+'" data-c="'+c+'" data-t="'+(tg||'')+'"><span class="cur">▶</span><span><span class="t">'+title+(rec?'<span class="tag">建議</span>':'')+'</span><span class="d">'+desc+'</span></span></button>'};
+ let h='<h3><span>任務：結算</span><button data-act="close">稍後</button></h3><div class="mute small">'+esc(pool.name)+' · '+p.label+'</div><div class="big'+(diff<0?' neg':'')+'">'+(diff>0?'結餘 +':'超支 ')+money(amt)+'</div>';
+ h+='<div class="speech" style="display:flex;gap:10px;align-items:center">'+bunny(diff>0?'happy':'worried',3)+'<span>'+esc(r.reason)+'</span></div><div class="menu">';
+ if(diff>0){h+=o('save','','存下來（進寶箱）','保底 '+money(S.settings.saveFloor)+'，本月已存 '+money(monthSaved()));h+=o('buffer','','放進緩衝池','目前 '+money(buf)+'，之後用來補超支');h+=o('spread','','平攤到之後 '+ns.length+' '+unit,'每期多 '+money(amt/ns.length));
+  others.forEach(x=>{h+=o('pool',x.x.id,'補給 '+esc(x.x.name),x.cp.short+' 目前剩 '+money(x.rem))})}
+ else{h+=o('buffer','','從緩衝池扣','目前 '+money(buf),buf<amt);h+=o('spread','','平攤到之後 '+ns.length+' '+unit,'每期少 '+money(amt/ns.length));
   others.forEach(x=>{h+=o('pool',x.x.id,'從 '+esc(x.x.name)+' 扣',x.cp.short+' 目前剩 '+money(x.rem),x.rem<amt)});
-  h+=o('savings','','動用存款','不建議，會減少存款進度');
-  h+=o('ignore','','先不處理（記為超支）','這期維持負數，不調整其他額度');
- }
- sheet(h);
-}
-function openSettings(){
- const g=S.settings;
- sheet('<h3><span>設定</span><button data-act="close">關閉</button></h3>'+
- '<label class="l">每月零用錢</label><input id="s-allow" class="fld" type="number" value="'+g.allowance+'">'+
- '<label class="l"><input id="s-in" type="checkbox" '+(g.fixedInside?'checked':'')+'> 固定支出已包含在零用錢內（會先從零用錢扣掉）</label>'+
- '<label class="l" style="margin-top:12px">固定支出</label>'+S.fixed.map((f,i)=>'<div class="pf" style="grid-template-columns:1fr 90px 22px"><input data-fi="'+i+'" data-ff="name" value="'+esc(f.name)+'"><input data-fi="'+i+'" data-ff="amount" type="number" value="'+f.amount+'"><button class="x" data-act="delfix" data-i="'+i+'">刪</button></div>').join('')+
- '<button class="btn line sm" style="margin:8px 0 14px" data-act="addfix">＋ 新增固定支出</button>'+
- '<label class="l">每月存款保底</label><input id="s-floor" class="fld" type="number" value="'+g.saveFloor+'">'+
- '<label class="l">每月存款理想</label><input id="s-ideal" class="fld" type="number" value="'+g.saveIdeal+'">'+
- '<label class="l">存款目標名稱</label><input id="s-gname" class="fld" value="'+esc(g.goalName)+'">'+
- '<label class="l">存款目標金額</label><input id="s-gamt" class="fld" type="number" value="'+g.goalAmount+'">'+
- '<label class="l">目前已有存款（起始）</label><input id="s-gstart" class="fld" type="number" value="'+g.goalStart+'">'+
- '<label class="l">起算日（這天之前的額度不計）</label><input id="s-start" class="fld" type="date" value="'+S.startDate+'">'+
- '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-act="savesettings">儲存</button><button class="btn line" data-act="backup">備份 / 匯入</button></div>');
-}
-function collectSettings(){
- const g=S.settings;g.allowance=num($('#s-allow').value);g.fixedInside=$('#s-in').checked;g.saveFloor=num($('#s-floor').value);g.saveIdeal=num($('#s-ideal').value);
- g.goalName=$('#s-gname').value||'存款目標';g.goalAmount=num($('#s-gamt').value);g.goalStart=num($('#s-gstart').value);S.startDate=$('#s-start').value||S.startDate;
- document.querySelectorAll('[data-fi]').forEach(e=>{const f=S.fixed[+e.dataset.fi];f[e.dataset.ff]=e.dataset.ff==='amount'?num(e.value):e.value});
-}
+  h+=o('savings','','動用寶箱','不建議，會減少存款進度');h+=o('ignore','','先不處理','這期維持負數，不調整其他額度')}
+ sheet(h+'</div>')}
 
+/* ---- 設定與備份 ---- */
+function openSettings(){const g=S.settings;
+ sheet('<h3><span>設定</span><button data-act="close">關閉</button></h3>'+
+ '<label class="lbl">每月零用錢</label><input id="s-allow" class="in" type="number" inputmode="numeric" value="'+g.allowance+'">'+
+ '<label class="chk"><input id="s-in" type="checkbox" '+(g.fixedInside?'checked':'')+'>固定支出已包含在零用錢內（會先從零用錢扣掉）</label>'+
+ '<label class="lbl">固定支出</label>'+S.fixed.map((f,i)=>'<div class="two" style="grid-template-columns:1fr 100px 30px;margin-bottom:6px"><input class="in" data-fi="'+i+'" data-ff="name" value="'+esc(f.name)+'"><input class="in" data-fi="'+i+'" data-ff="amount" type="number" inputmode="numeric" value="'+f.amount+'"><button class="neg" data-act="delfix" data-i="'+i+'" aria-label="刪除">✕</button></div>').join('')+
+ '<button class="pb ghost sm" data-act="addfix">＋ 新增固定支出</button>'+
+ '<div class="two"><div><label class="lbl">每月存款保底</label><input id="s-floor" class="in" type="number" inputmode="numeric" value="'+g.saveFloor+'"></div><div><label class="lbl">每月存款理想</label><input id="s-ideal" class="in" type="number" inputmode="numeric" value="'+g.saveIdeal+'"></div></div>'+
+ '<label class="lbl">存款目標名稱</label><input id="s-gname" class="in" value="'+esc(g.goalName)+'">'+
+ '<div class="two"><div><label class="lbl">目標金額</label><input id="s-gamt" class="in" type="number" inputmode="numeric" value="'+g.goalAmount+'"></div><div><label class="lbl">目前已有存款</label><input id="s-gstart" class="in" type="number" inputmode="numeric" value="'+g.goalStart+'"></div></div>'+
+ '<label class="lbl">起算日（這天之前的額度不計）</label><input id="s-start" class="in" type="date" value="'+S.startDate+'">'+
+ '<div class="btnrow"><button class="pb" data-act="savesettings">儲存</button><button class="pb ghost" data-act="backup">備份 / 還原</button></div>')}
+function collectSettings(){const g=S.settings;if(!$('#s-allow'))return;g.allowance=num($('#s-allow').value);g.fixedInside=$('#s-in').checked;g.saveFloor=num($('#s-floor').value);g.saveIdeal=num($('#s-ideal').value);
+ g.goalName=$('#s-gname').value||'存款目標';g.goalAmount=num($('#s-gamt').value);g.goalStart=num($('#s-gstart').value);S.startDate=$('#s-start').value||S.startDate;
+ document.querySelectorAll('[data-fi]').forEach(e=>{const f=S.fixed[+e.dataset.fi];if(f)f[e.dataset.ff]=e.dataset.ff==='amount'?num(e.value):e.value})}
+function openBackup(){sheet('<h3><span>備份 / 還原</span><button data-act="close">關閉</button></h3><p class="small mute" style="margin-bottom:10px">資料只存在這支手機的瀏覽器裡。建議每月下載一次備份檔，存到雲端硬碟或傳給自己。'+(S.lastBackup?'上次備份：'+S.lastBackup.replace(/-/g,'/'):'還沒有備份過。')+'</p>'+
+ '<div class="btnrow" style="margin-bottom:14px"><button class="pb" data-act="dljson">下載備份檔</button><button class="pb ghost" data-act="copybk">複製備份文字</button><button class="pb ghost" data-act="csv">下載 CSV</button></div>'+
+ '<label class="lbl">還原：選擇備份檔，或貼上備份文字</label><input id="bkf" type="file" accept="application/json,.json,text/plain" class="in" style="font-size:13px"><textarea id="bk" class="in" rows="3" placeholder="貼上備份文字" style="margin-top:6px;font-size:12px"></textarea><div class="btnrow"><button class="pb ghost sm" data-act="import">從貼上的文字還原</button></div>'+
+ '<p class="small mute" style="margin:16px 0 6px">正式開始前，把試玩時記的資料清掉：</p><div class="btnrow" style="margin-top:0"><button class="pb ghost sm" data-act="cleardata">清除測試資料</button><button class="pb red sm" data-act="resetall">全部重來（含設定）</button></div>')}
+function restoreFrom(text){let r=null;try{r=normalize(JSON.parse(text))}catch(_){}
+ if(!r){alert('這不是有效的水位備份。');return}
+ if(!confirm('用這份備份覆蓋目前所有資料？（支出 '+r.tx.length+' 筆、存款 '+r.deposits.length+' 筆）'))return;
+ S=r;save();closeSheet();render();toast('已還原備份')}
+
+/* ================= 事件 ================= */
 document.addEventListener('click',e=>{
  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;try{localStorage.setItem(LS+'-tab',tab)}catch(_){}render();scrollTo(0,0);return}
- const kb=e.target.closest('.seg [data-kind]');if(kb){openAdd(kb.dataset.kind);return}
+ const kb=e.target.closest('.tabs3 [data-kind]');if(kb){openAdd(kb.dataset.kind);return}
  const pc=e.target.closest('[data-pool]');if(pc){addPool=pc.dataset.pool;document.querySelectorAll('[data-pool]').forEach(c=>c.classList.toggle('on',c===pc));return}
  const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,ds=a.dataset;
  if(act==='close')closeSheet();
+ else if(act==='key')pressKey(ds.k);
+ else if(act==='dlg'){if(typer){clearInterval(typer);typer=null;$('#dtxt').textContent=$('#dtxt').dataset.full;return}if(dlgMsgs.length>1){dlgI=(dlgI+1)%dlgMsgs.length;const y=scrollY;render();scrollTo(0,y)}}
  else if(act==='add')openAdd(ds.kind||'exp');
  else if(act==='saveadd')doAdd();
  else if(act==='settle')openSettle(ds.k);
- else if(act==='dosettle'){applySettle(ds.k,ds.c,ds.t);closeSheet();render();const nx=pendings();toast('已結算');if(nx.length)setTimeout(()=>openSettle(nx[0].k),350)}
+ else if(act==='dosettle'){applySettle(ds.k,ds.c,ds.t);gain(30,true);save();closeSheet();render();hop();fx('任務完成 +30 EXP');checkBadges();const nx=pendings();if(nx.length)setTimeout(()=>{if(!sheetOpen)openSettle(nx[0].k)},900)}
  else if(act==='settings')openSettings();
  else if(act==='savesettings'){collectSettings();save();closeSheet();render();toast('已儲存')}
  else if(act==='addfix'){collectSettings();S.fixed.push({id:uid(),name:'',amount:0});openSettings()}
  else if(act==='delfix'){collectSettings();S.fixed.splice(+ds.i,1);openSettings()}
  else if(act==='edittx')openAdd('exp',ds.id);
  else if(act==='deltx'){if(editId&&confirm('刪除這筆支出？')){const ex=S.tx.find(x=>x.id===editId),ro=ex&&reopen(ex.pool,ex.date);S.tx=S.tx.filter(x=>x.id!==editId);editId=null;save();closeSheet();render();toast(ro?'已刪除，該期重新列入待結算':'已刪除')}}
- else if(act==='fav'){const f=favs()[+ds.i];if(f){$('#a-amt').value=f.amt;$('#a-note').value=f.note;addPool=f.pool;document.querySelectorAll('[data-pool]').forEach(c=>c.classList.toggle('on',c.dataset.pool===f.pool))}}
+ else if(act==='fav'){const f=favs()[+ds.i];if(f){amtStr=String(f.amt);$('#amtv').innerHTML=amtHtml();$('#a-note').value=f.note;addPool=f.pool;document.querySelectorAll('[data-pool]').forEach(c=>c.classList.toggle('on',c.dataset.pool===f.pool))}}
  else if(act==='hist')openHistory(ds.m);
- else if(act==='gotab'){tab=ds.t;try{localStorage.setItem(LS+'-tab',tab)}catch(_){}render();scrollTo(0,0)}
+ else if(act==='gotab'){tab=ds.t;try{localStorage.setItem(LS+'-tab',tab)}catch(_){}closeSheet();render();scrollTo(0,0)}
+ else if(act==='nospend'){if(S.tx.some(x=>x.date===todayStr()))return;checkin();G().zero=true;gain(15,true);save();render();hop();fx('零花日 +15 EXP');toast('打卡成功！連續 '+streakNow()+' 天');checkBadges()}
  else if(act==='undo'){const r=S.settled[ds.k];if(r&&r.sid&&confirm('復原這次結算？相關的存款、緩衝池與額度調整會一併撤回，並回到待結算。')){S.adj=S.adj.filter(x=>x.sid!==r.sid);S.deposits=S.deposits.filter(x=>x.sid!==r.sid);S.bufLog=S.bufLog.filter(x=>x.sid!==r.sid);delete S.settled[ds.k];save();render();toast('已復原')}}
- else if(act==='startnow'){S.startDate=todayStr();save();render();toast('從今天開始計算')}
+ else if(act==='startnow'){S.startDate=todayStr();save();render();toast('冒險開始！')}
  else if(act==='csv')csvDownload();
- else if(act==='cleardata'){if(confirm('清除所有支出、收入、存款、結算紀錄？設定、池子額度與固定支出會保留。')){S.tx=[];S.income=[];S.deposits=[];S.bufLog=[];S.adj=[];S.settled={};save();closeSheet();render();toast('已清除測試資料')}}
- else if(act==='delinc'){if(confirm('刪除這筆收入？')){S.income=S.income.filter(x=>x.id!==ds.id);save();render()}}
- else if(act==='deldep'){const d=S.deposits.find(x=>x.id===ds.id);if(d&&d.sid){alert('這筆是結算產生的，請到「水池 → 最近的結算」按復原，才不會讓帳對不起來。');return}if(confirm('刪除這筆存款紀錄？')){S.deposits=S.deposits.filter(x=>x.id!==ds.id);save();render()}}
- else if(act==='quicksave'){S.deposits.push({id:uid(),date:todayStr(),amount:+ds.v,note:'存款'});save();render();toast('已存入 '+money(+ds.v))}
- else if(act==='buf2sav'){const b=bufBal();if(b>0){S.bufLog.push({id:uid(),date:todayStr(),amount:-b,note:'轉進存款'});S.deposits.push({id:uid(),date:todayStr(),amount:b,note:'緩衝池轉入'});save();render();toast('已轉入存款')}}
- else if(act==='addpool'){S.pools.push({id:uid(),name:'新池子',alloc:0,kind:'month'});save();render()}
- else if(act==='delpool'){if(S.tx.some(x=>x.pool===ds.id)){alert('這個池子已有支出紀錄，無法刪除。可以改名，或把額度設為 0。');return}S.pools=S.pools.filter(p=>p.id!==ds.id);save();render()}
- else if(act==='backup'){collectSettings();save();sheet('<h3><span>備份 / 匯入</span><button data-act="close">關閉</button></h3><p class="pm" style="margin-bottom:10px">資料只存在這支手機的瀏覽器裡。建議每月下載一次備份檔，存到雲端硬碟或傳給自己。'+(S.lastBackup?'上次備份：'+S.lastBackup.replace(/-/g,'/'):'還沒有備份過。')+'</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"><button class="btn" data-act="dljson">下載備份檔</button><button class="btn line" data-act="copybk">複製備份文字</button><button class="btn line" data-act="csv">下載 CSV</button></div><label class="l">還原：選擇備份檔，或把備份文字貼在下面</label><input id="bkf" type="file" accept="application/json,.json,text/plain" class="fld" style="font-size:13px"><textarea id="bk" class="fld" rows="4" placeholder="貼上備份文字" style="border:1px solid var(--linec);border-radius:10px;padding:8px;font-size:12px"></textarea><button class="btn line" data-act="import">從貼上的文字還原</button><div class="sec" style="margin-top:18px"><p class="pm" style="margin-bottom:8px">正式開始前，把試用時記的資料清掉：</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" data-act="cleardata">清除測試資料</button><button class="btn line" data-act="resetall">全部重來（含設定）</button></div></div>')}
- else if(act==='import')restoreFrom($('#bk').value);
+ else if(act==='backup'){collectSettings();save();openBackup()}
  else if(act==='dljson'){downloadFile('水位備份-'+todayStr()+'.json',backupText(),'application/json');markBackup();toast('已下載備份檔')}
  else if(act==='copybk'){const t=backupText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{markBackup();toast('已複製，貼到記事本或傳給自己')}).catch(()=>{$('#bk').value=t;$('#bk').select();toast('請長按文字框手動複製')})}
- else if(act==='resetall'){if(confirm('確定清空所有資料？')){S=defaults();save();closeSheet();render()}}
+ else if(act==='import')restoreFrom($('#bk').value);
+ else if(act==='cleardata'){if(confirm('清除所有支出、收入、存款、結算紀錄與等級？設定、池子額度與固定支出會保留。')){S.tx=[];S.income=[];S.deposits=[];S.bufLog=[];S.adj=[];S.settled={};S.game={};save();closeSheet();render();toast('已清除測試資料')}}
+ else if(act==='resetall'){if(confirm('確定清空所有資料（含設定）？')){S=defaults();save();closeSheet();render()}}
+ else if(act==='delinc'){if(confirm('刪除這筆收入？')){S.income=S.income.filter(x=>x.id!==ds.id);save();render()}}
+ else if(act==='deldep'){const d=S.deposits.find(x=>x.id===ds.id);if(d&&d.sid){alert('這筆是結算產生的，請到「水池 → 最近的結算」按復原，帳才對得起來。');return}if(confirm('刪除這筆存款紀錄？')){S.deposits=S.deposits.filter(x=>x.id!==ds.id);save();render()}}
+ else if(act==='quicksave'){S.deposits.push({id:uid(),date:todayStr(),amount:+ds.v,note:'存款'});checkin();gain(recXp(),true);save();render();coinBurst();fx('寶箱 +'+money(+ds.v));checkBadges()}
+ else if(act==='buf2sav'){const b=bufBal();if(b>0){S.bufLog.push({id:uid(),date:todayStr(),amount:-b,note:'轉進寶箱'});S.deposits.push({id:uid(),date:todayStr(),amount:b,note:'緩衝池轉入'});save();render();toast('已轉進寶箱');checkBadges()}}
+ else if(act==='addpool'){S.pools.push({id:uid(),name:'新池子',alloc:0,kind:'month'});save();render()}
+ else if(act==='delpool'){if(S.tx.some(x=>x.pool===ds.id)){alert('這個池子已有支出紀錄，無法刪除。可以改名，或把額度設為 0。');return}if(confirm('刪除這個池子？')){S.pools=S.pools.filter(p=>p.id!==ds.id);save();render()}}
 });
-function restoreFrom(text){let r=null;try{r=normalize(JSON.parse(text))}catch(_){}
- if(!r){alert('這不是有效的水位備份。');return}
- if(!confirm('用這份備份覆蓋目前所有資料？（支出 '+r.tx.length+' 筆、存款 '+r.deposits.length+' 筆）'))return;
- S=r;save();closeSheet();render();toast('已還原備份')}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&sheetOpen){closeSheet();return}
+ const inAdd=!!$('[data-act=saveadd]'),typing=e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA';
+ if(inAdd&&!typing){if(/^[0-9]$/.test(e.key)){pressKey(e.key);e.preventDefault();return}if(e.key==='Backspace'){pressKey('⌫');e.preventDefault();return}}
+ if(e.key==='Enter'&&inAdd&&(!typing||e.target.tagName==='INPUT')){e.preventDefault();doAdd();return}
+ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('dlg')){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='bkf'&&t.files&&t.files[0]){const fr=new FileReader();fr.onload=()=>restoreFrom(String(fr.result));fr.readAsText(t.files[0]);return}
  if(!t.dataset.pf)return;const p=poolById(t.dataset.id);if(!p)return;const f=t.dataset.pf;
  if(f==='alloc')p.alloc=Math.max(0,Math.round(num(t.value)));
  else if(f==='name')p.name=t.value.trim()||'未命名';
- else if(f==='kind'&&t.value!==p.kind){p.kind=t.value;sealPast(p);toast('已改為'+(p.kind==='week'?'每週':'每月')+'結算，從下一期開始生效')}
+ else if(f==='kind'&&t.value!==p.kind){p.kind=t.value;sealPast(p);toast('已改為'+(p.kind==='week'?'每週':'每月')+'結算，從下一期開始')}
  save();render()});
+let lastDay=todayStr();
+function dayCheck(){if(todayStr()!==lastDay){lastDay=todayStr();if(!sheetOpen)render()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
+setInterval(dayCheck,60000);
 window.addEventListener('storage',e=>{if(e.key===LS){S=load();ver++;render()}});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 render();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!Q.get('today')){
  navigator.serviceWorker.register('sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('有新版本，下次打開就會更新')})})}).catch(()=>{});}
-window.__app={get S(){return S},render,pendings,recommend};
+window.__app={get S(){return S},render,pendings,recommend,lvOf};
 })();
 </script>
 </body>
