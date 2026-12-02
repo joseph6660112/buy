@@ -381,6 +381,32 @@ select.in{background-image:none}
 .obdots{display:flex;gap:6px;margin-top:6px}
 .obdots i{width:10px;height:10px;background:var(--shadow);border:2px solid var(--line)}
 .obdots i.on{background:var(--gold);border-color:var(--gold)}
+
+/* 分析頁：子分頁、圖表、每日卡 */
+.stabs{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 0 8px;background:var(--deep)}
+.stabs button{text-align:center;padding:7px 0;border:2px solid var(--line);border-bottom-width:4px;color:var(--mute);background:var(--panel)}
+.stabs button.on{border-color:var(--gold);color:#2a1d05;background:var(--gold)}
+.stabs button:active{transform:translateY(2px);border-bottom-width:2px}
+svg.chart{display:block;width:100%;margin-top:6px;background:repeating-linear-gradient(0deg,transparent 0 19px,rgba(255,255,255,.04) 19px 20px)}
+.axis{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:3px}
+.calhd.px{padding:8px 10px}
+.cd.sel{outline:2px solid var(--gold);outline-offset:1px}
+.cd.off{background:#191c36}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);padding:0}
+.kpis div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:var(--panel)}
+.kpis b{font-weight:normal;font-size:18px}
+.cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.cmp div{display:flex;flex-direction:column;gap:1px;padding:8px;background:var(--shadow);border:2px solid var(--line)}
+.cmp b{font-weight:normal;font-size:16px}
+.chiprow{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
+.chiprow::-webkit-scrollbar{display:none}
+.chiprow button{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px;border:2px solid var(--line);border-bottom-width:4px;background:var(--panel2);font-size:14px}
+.chiprow button.on{border-color:var(--gold);color:var(--gold)}
+.chiprow .sw{width:8px;height:8px}
+.mtable{margin-top:10px;font-size:13px}
+.mtable div{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1fr;gap:4px;padding:6px 0;border-bottom:2px dashed var(--line)}
+.mtable div span:not(:first-child){text-align:right}
+.mtable .mh{color:var(--mute);font-size:11px}
 </style>
 </head>
 <body>
@@ -742,7 +768,7 @@ function viewToday(){
   ph+='<div class="cell pr"><div class="top">'+spr(POT,2,'','color:'+c)+'<span class="nm">'+esc(pool.name)+'</span>'+(F&&pool.id===F.pool.id?'<span class="tg gold" style="border-color:var(--gold)">每日</span>':'')+'<span class="tg">'+(pool.kind==='week'?'週 '+p.short.replace('本週 · ',''):'月')+'</span><span class="val'+(r<0?' neg':'')+'">'+money(r)+'</span></div>'+hp(r,eff,periodPace(p,t),c)+'<div class="info">已花 '+money(sp)+' / '+money(eff)+' · 剩 '+dl+' 天，每天約 '+money(Math.max(0,r)/dl)+'</div></div>'});
  h+=fold('pools','各池 HP','<span class="r">▼ 時間進度</span>','<div class="px panel">'+ph+'</div>');
  const rec=S.tx.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,6);
- h+=fold('log','冒險日誌','<span><button data-act="search">搜尋</button>　<button data-act="hist">全部</button></span>','<div class="px panel">'+(rec.length?rec.map(x=>txRow(x)).join(''):'<div class="empty">還沒有紀錄。按下面的金幣開始冒險！</div>')+'</div>');
+ h+=fold('log','冒險日誌','<span><button data-act="godaily">每日花費</button>　<button data-act="search">搜尋</button>　<button data-act="hist">全部</button></span>','<div class="px panel">'+(rec.length?rec.map(x=>txRow(x)).join(''):'<div class="empty">還沒有紀錄。按下面的金幣開始冒險！</div>')+'</div>');
  return h}
 
 /* ================= 水池 ================= */
@@ -793,50 +819,184 @@ function viewSave(){
 
 /* ================= 分析 ================= */
 const CH={save:'存下來',buffer:'進緩衝池',spread:'平攤',pool:'轉到其他池',savings:'動用存款',ignore:'不處理',none:'剛好'};
-let calYm=null;
-function calendar(ym){const a=ym.split('-').map(Number),y=a[0],m=a[1],n=dim(y,m),first=new Date(y,m-1,1).getDay(),t=todayStr();
- const A=monthAgg(t),avg=A.eff/Math.max(1,A.act);
- const by={};S.tx.filter(x=>monthOf(x.date)===ym&&x.date>=S.startDate).forEach(x=>{by[x.date]=(by[x.date]||0)+x.amount});
- const prev=m===1?(y-1)+'-12':y+'-'+pad(m-1),next=m===12?(y+1)+'-01':y+'-'+pad(m+1);
- let h='<div class="calhd"><button data-act="cal" data-m="'+prev+'">◀</button><span>'+y+' 年 '+m+' 月</span><button data-act="cal" data-m="'+next+'">▶</button></div><div class="cal">'+WD.map(w=>'<span class="cw">'+w+'</span>').join('');
- for(let i=0;i<first;i++)h+='<span></span>';
- for(let dn=1;dn<=n;dn++){const ds=y+'-'+pad(m)+'-'+pad(dn),v=by[ds]||0,fut=ds>t,pre=ds<S.startDate;let cls='';
-  if(!fut&&!pre)cls=v===0?'z':v<=avg*.5?'l1':v<=avg?'l2':v<=avg*1.5?'l3':'l4';
-  h+='<button class="cd '+cls+(ds===t?' today':'')+(fut||pre?' off':'')+'" data-act="day" data-d="'+ds+'"><span class="dn">'+dn+'</span>'+(v?'<span class="dv">'+(v>=1000?(v/1000).toFixed(1)+'k':Math.round(v))+'</span>':(!fut&&!pre?'<span class="dv">★</span>':''))+'</button>'}
- return h+'</div><div class="legend"><span><i class="z"></i>零花費</span><span><i class="l1"></i>省</span><span><i class="l2"></i>正常</span><span><i class="l3"></i>偏多</span><span><i class="l4"></i>爆了</span></div><div class="mute small" style="padding:0 14px 12px">以每天平均 '+money(avg)+' 為基準，點日期看明細。</div>'}
-function viewStats(){
- const t=todayStr(),g=G();let h=hud();const l=lvOf(g.xp);
+/* ================= 分析頁：總覽／每日／趨勢／分類 ================= */
+let calYm=null,selDay=null,catPool=null,statTab='overview';
+try{statTab=localStorage.getItem(LS+'-st')||'overview'}catch(e){}
+// 每天的花費整理（每個版本只算一次）
+let _dm=null,_dmv=-1;
+function dayMap(){if(_dmv===ver&&_dm)return _dm;_dmv=ver;_dm={};
+ S.tx.forEach(x=>{if(x.date<S.startDate)return;const d=_dm[x.date]||(_dm[x.date]={t:0,n:0,p:{},need:0,want:0,items:[]});d.t+=x.amount;d.n++;d.p[x.pool]=(d.p[x.pool]||0)+x.amount;if(x.tag==='need')d.need+=x.amount;else if(x.tag==='want')d.want+=x.amount;d.items.push(x)});return _dm}
+const EMPTYDAY={t:0,n:0,p:{},need:0,want:0,items:[]};
+const dayOf=ds=>dayMap()[ds]||EMPTYDAY;
+const ymParts=ym=>ym.split('-').map(Number);
+const ymShift=(ym,k)=>{const a=ymParts(ym),d=new Date(a[0],a[1]-1+k,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const sum=a=>a.reduce((s,v)=>s+v,0);
+// 某月：總額度、每天平均額度、已過的有效日期
+function monthInfo(ym){const a=ymParts(ym),n=dim(a[0],a[1]),t=todayStr();let eff=0;S.pools.forEach(p=>periodsIn(p,a[0],a[1]).forEach(q=>{if(activeDays(q)>0)eff+=effective(p,q)}));
+ const st=ym+'-01'>S.startDate?ym+'-01':S.startDate,last=ym+'-'+pad(n),act=Math.max(1,Math.round((parse(last)-parse(st))/864e5)+1);
+ const days=[];for(let i=1;i<=n;i++)days.push(ym+'-'+pad(i));const past=days.filter(d=>d>=S.startDate&&d<=t);
+ return{y:a[0],m:a[1],n,eff,avg:eff/act,days,past}}
+const lvl=(v,avg)=>v===0?'z':v<=avg*.5?'l1':v<=avg?'l2':v<=avg*1.5?'l3':'l4';
+const LVC={z:'#2f6b5e',l1:'#3d6fa8',l2:'#5a66c4',l3:'#c08a3a',l4:'#c0453c'};
+const R_=(x,y,w,h,f,ex)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(ex||'')+'/>';
+const chart=(W,H,inner,h)=>'<svg class="chart" style="height:'+(h||110)+'px" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" shape-rendering="crispEdges">'+inner+'</svg>';
+const dash=(x0,x1,y,f)=>{let s='';for(let x=x0;x<x1;x+=4)s+=R_(x,y,2,1,f);return s};
+const pctTxt=(a,b)=>b>0?(a>=b?'多 ':'少 ')+Math.round(Math.abs(a-b)/b*100)+'%':'';
+const statRow=(l,v,c,m)=>'<div class="lrow"><span>'+l+(m?'<span class="m">'+m+'</span>':'')+'</span><span class="'+(c||'')+'">'+v+'</span></div>';
+function stabs(){return'<div class="stabs">'+[['overview','總覽'],['daily','每日'],['trend','趨勢'],['cat','分類']].map(x=>'<button class="'+(statTab===x[0]?'on':'')+'" data-act="stab" data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'}
+function viewStats(){const t=todayStr();let h=hud()+stabs();
+ if(t<S.startDate&&statTab!=='overview')return h+'<div class="px cell"><div class="empty">起算日（'+S.startDate.replace(/-/g,'/')+'）之後開始記帳，這裡就會有分析。</div></div>';
+ return h+({overview:statOverview,daily:statDaily,trend:statTrend,cat:statCat}[statTab]||statOverview)(t)}
+
+/* ---------- 總覽 ---------- */
+function statOverview(t){const g=G(),l=lvOf(g.xp);let h='';
  h+='<div class="px vault">'+bunny('happy',4)+'<div style="flex:1"><div class="gold" style="font-size:20px">月兔 Lv.'+l+'</div><div class="mute small">總經驗 '+g.xp+' · 最長連續 '+g.best+' 天 · 挑戰成功 '+g.chWins+' 次</div><div class="btnrow" style="margin-top:6px"><button class="pb sm" data-act="report">本月月報</button>'+(monthOf(t)>monthOf(S.startDate)?'<button class="pb ghost sm" data-act="report" data-m="prev">上月月報</button>':'')+'</div></div></div>';
- calYm=calYm||monthOf(t);
- h+=h2('花費月曆')+'<div class="px panel" id="calbox">'+calendar(calYm)+'</div>';
+ // 本月重點數字
+ const I=monthInfo(monthOf(t)),vals=I.past.map(d=>dayOf(d).t),spent=sum(vals),el=Math.max(1,I.past.length);
+ const sv=monthSaved(t),inc=S.income.filter(i=>monthOf(i.date)===monthOf(t)).reduce((s,i)=>s+i.amount,0);
+ h+=h2('本月重點','<button data-act="stab" data-t="daily">看每日 ▶</button>')+'<div class="px kpis">'+
+  [['已花',money(spent),spent>I.avg*el?'neg':'gold'],['平均每天',money(spent/el),''],['預算每天',money(I.avg),''],['零花費',vals.filter(v=>!v).length+' 天',''],['本月存款',money(sv),sv>=S.settings.saveFloor?'gold':''],['本月收入',money(inc),'']]
+  .map(k=>'<div><span class="mute small">'+k[0]+'</span><b class="'+k[2]+'">'+k[1]+'</b></div>').join('')+'</div>';
  h+=h2('徽章','<span class="r">'+BADGES.filter(b=>g.badges[b[0]]).length+' / '+BADGES.length+'</span>')+'<div class="px badges">'+BADGES.map(b=>'<button class="bd'+(g.badges[b[0]]?'':' off')+'" data-act="badgeinfo" data-b="'+b[0]+'">'+spr(MEDAL,3)+'<span>'+b[1]+'</span></button>').join('')+'</div>';
- const A=monthAgg(t),el=Math.max(1,Math.round((parse(t)-parse(A.first))/864e5)+1);
+ const A=monthAgg(t),el2=Math.max(1,Math.round((parse(t)-parse(A.first))/864e5)+1);
  h+=h2('月底預測','<span class="r">照目前節奏</span>')+'<div class="px panel">';
- if(t<S.startDate||el<3)h+='<div class="empty">記滿 3 天後開始預測。</div>';
- else{let tl=0;h+=S.pools.map(pool=>{let eff=0,sp=0;periodsIn(pool,A.y,A.m).forEach(p=>{if(activeDays(p)>0)eff+=effective(pool,p);sp+=spentIn(pool,p)});const pj=sp/el*A.act,df=eff-pj;tl+=df;
-   return'<div class="lrow"><span>'+esc(pool.name)+'<span class="m">已花 '+money(sp)+' → 預估 '+money(pj)+' / '+money(eff)+'</span></span><span class="'+(df<0?'neg':'gold')+'">'+(df>=0?'+':'')+money(df)+'</span></div>'}).join('');
+ if(t<S.startDate||el2<3)h+='<div class="empty">記滿 3 天後開始預測。</div>';
+ else{let tl=0;h+=S.pools.map(pool=>{let eff=0,sp=0;periodsIn(pool,A.y,A.m).forEach(p=>{if(activeDays(p)>0)eff+=effective(pool,p);sp+=spentIn(pool,p)});const pj=sp/el2*A.act,df=eff-pj;tl+=df;
+   return statRow(esc(pool.name),(df>=0?'+':'')+money(df),df<0?'neg':'gold','已花 '+money(sp)+' → 預估 '+money(pj)+' / '+money(eff))}).join('');
   h+='<div class="lrow" style="background:var(--panel2)"><span>合計月底結餘</span><span class="'+(tl<0?'neg':'gold')+'" style="font-size:20px">'+(tl>=0?'+':'')+money(tl)+'</span></div>'}
  h+='</div>';
- // 需要 vs 想要
- const mt=S.tx.filter(x=>monthOf(x.date)===monthOf(t)&&x.date>=S.startDate),nd=mt.filter(x=>x.tag==='need').reduce((s,x)=>s+x.amount,0),wt=mt.filter(x=>x.tag==='want').reduce((s,x)=>s+x.amount,0),un=mt.filter(x=>!x.tag).reduce((s,x)=>s+x.amount,0),tt=nd+wt+un;
+ const mt=S.tx.filter(x=>monthOf(x.date)===monthOf(t)&&x.date>=S.startDate),nd=mt.filter(x=>x.tag==='need').reduce((s,x)=>s+x.amount,0),wt=mt.filter(x=>x.tag==='want').reduce((s,x)=>s+x.amount,0),un=mt.filter(x=>!x.tag).reduce((s,x)=>s+x.amount,0);
  h+=h2('需要 vs 想要','<span class="r">本月</span>')+'<div class="px cell">';
  if(!nd&&!wt)h+='<div class="mute small">記帳時選「需要」或「想要」，這裡就會分析你的消費習慣。</div>';
  else{const wr=wt/Math.max(1,nd+wt);h+='<div class="stack big2"><i style="flex:'+nd+';background:var(--blue)"></i><i style="flex:'+wt+';background:#f29fb0"></i>'+(un?'<i style="flex:'+un+';background:var(--shadow)"></i>':'')+'</div><div class="legend" style="padding:8px 0 0"><span><i style="background:var(--blue)"></i>需要 '+money(nd)+'</span><span><i style="background:#f29fb0"></i>想要 '+money(wt)+'</span>'+(un?'<span><i style="background:var(--shadow)"></i>未標 '+money(un)+'</span>':'')+'</div><div class="speech" style="margin-bottom:0">'+(wr>.4?'「想要」佔了 '+Math.round(wr*100)+'%，有點多喔。下週試試「克制想要」挑戰？':wr>.2?'「想要」佔 '+Math.round(wr*100)+'%，還算健康。':'「想要」只佔 '+Math.round(wr*100)+'%，很有紀律！')+'</div>';
   const wi={};mt.filter(x=>x.tag==='want').forEach(x=>{const k=x.note||poolById(x.pool)?.name||'?';wi[k]=(wi[k]||0)+x.amount});const wl=Object.keys(wi).sort((a,b)=>wi[b]-wi[a]).slice(0,3);
   if(wl.length)h+='<div class="mute small" style="margin-top:8px">想要花最多：'+wl.map(k=>esc(k)+' '+money(wi[k])).join('、')+'</div>'}
  h+='</div>';
+ const tips=[];S.pools.forEach(pool=>{const rs=Object.keys(S.settled).filter(k=>k.startsWith(pool.id+'|')).map(k=>S.settled[k]).filter(r=>r.eff>0&&!r.arch);
+  if(rs.length<2)return;const sd=rs.reduce((s,r)=>s+r.diff,0),se=rs.reduce((s,r)=>s+r.eff,0),ratio=sd/se;
+  if(ratio<-.08)tips.push(esc(pool.name)+' 近 '+rs.length+' 期平均超支 '+Math.round(-ratio*100)+'%，預算可能設太緊，建議每月調高約 '+money(-ratio*pool.alloc)+'。');
+  else if(ratio>.2)tips.push(esc(pool.name)+' 近 '+rs.length+' 期平均剩 '+Math.round(ratio*100)+'%，預算偏寬，可以調低約 '+money(ratio*pool.alloc*.7)+' 多存一點。')});
+ h+=h2('預算校準')+'<div class="px panel">'+(tips.length?tips.map(x=>'<div class="cell small">'+x+'</div>').join(''):'<div class="empty">結算滿 2 期後，這裡會告訴你哪個池預算設得不合理。</div>')+'</div>';
+ const sv2=Object.values(S.settled).filter(r=>r.diff!==0),cnt=sg=>{const o={};sv2.filter(r=>Math.sign(r.diff)===sg).forEach(r=>{o[r.choice]=(o[r.choice]||0)+1});return Object.keys(o).map(k=>(CH[k]||k)+' ×'+o[k]).join('、')||'尚無'};
+ h+=h2('結算習慣')+'<div class="px panel">'+statRow('有結餘時','<span class="small">'+cnt(1)+'</span>')+statRow('超支時','<span class="small">'+cnt(-1)+'</span>')+'</div>';
+ return h}
+
+/* ---------- 每日 ---------- */
+function statDaily(t){calYm=calYm||monthOf(t);const I=monthInfo(calYm),M=dayMap();
+ if(!selDay||monthOf(selDay)!==calYm)selDay=I.past.length?I.past[I.past.length-1]:I.days[0];
+ const prev=ymShift(calYm,-1),next=ymShift(calYm,1);let h='';
+ h+='<div class="calhd px" style="margin-top:4px"><button data-act="cal" data-m="'+prev+'">◀</button><span>'+I.y+' 年 '+I.m+' 月 · 每日花費</span><button data-act="cal" data-m="'+next+'">▶</button></div>';
+ // 每日長條圖
+ const vals=I.days.map(d=>d>=S.startDate&&d<=t?(M[d]||EMPTYDAY).t:null),mx=Math.max(I.avg*1.6,...vals.filter(v=>v!=null),1),H=64,W=I.n*6;
+ let s='';I.days.forEach((d,i)=>{const v=vals[i],x=i*6;if(d===selDay){s+=R_(x-1,0,6,H,'rgba(242,193,78,.08)');s+=R_(x,0,4,3,'#f2c14e')}
+  if(v==null)s+=R_(x,H-1,4,1,'#3a3f6a');else{const bh=v?Math.max(2,Math.round(v/mx*(H-4))):1;s+=R_(x,H-bh,4,bh,v?LVC[lvl(v,I.avg)]:'#2f6b5e')}
+  s+=R_(x-1,0,6,H,'transparent',' data-act="selday" data-d="'+d+'" style="cursor:pointer"')});
+ const ay=H-Math.round(I.avg/mx*(H-4));s+=dash(0,W,ay,'#f2c14e');
+ h+='<div class="px cell"><div class="mute small" style="display:flex;justify-content:space-between"><span>點長條看那天</span><span><span class="gold">- - -</span> 預算平均 '+money(I.avg)+'</span></div>'+chart(W,H,s,120)+'<div class="axis"><span>1</span><span>'+Math.ceil(I.n/2)+'</span><span>'+I.n+'</span></div></div>';
+ // 月曆
+ const first=new Date(I.y,I.m-1,1).getDay();let c='<div class="cal">'+WD.map(w=>'<span class="cw">'+w+'</span>').join('');
+ for(let i=0;i<first;i++)c+='<span></span>';
+ I.days.forEach((d,i)=>{const v=vals[i],cls=v==null?'off':lvl(v,I.avg);c+='<button class="cd '+cls+(d===t?' today':'')+(d===selDay?' sel':'')+'" data-act="selday" data-d="'+d+'"><span class="dn">'+(i+1)+'</span>'+(v?'<span class="dv">'+(v>=1000?(v/1000).toFixed(1)+'k':Math.round(v))+'</span>':(v===0?'<span class="dv">★</span>':''))+'</button>'});
+ h+=h2('月曆')+'<div class="px panel">'+c+'</div><div class="legend"><span><i class="z"></i>零花費</span><span><i class="l1"></i>省（≤50%）</span><span><i class="l2"></i>正常</span><span><i class="l3"></i>偏多</span><span><i class="l4"></i>爆了（>150%）</span></div></div>';
+ h+=dayDetail(selDay,I);
+ // 本月每日統計
+ const pv=I.past.map(d=>(M[d]||EMPTYDAY).t);
+ if(pv.length){const tot=sum(pv),mean=tot/pv.length,so=pv.slice().sort((a,b)=>a-b),med=so.length%2?so[(so.length-1)/2]:(so[so.length/2-1]+so[so.length/2])/2,mxV=Math.max(...pv),mxD=I.past[pv.indexOf(mxV)],nz=pv.filter(v=>v>0),mnV=nz.length?Math.min(...nz):0,mnD=nz.length?I.past[pv.indexOf(mnV)]:null;
+  const sd=Math.sqrt(sum(pv.map(v=>(v-mean)*(v-mean)))/pv.length),cv=mean>0?sd/mean:0,txN=I.past.reduce((s,d)=>s+(M[d]||EMPTYDAY).n,0);
+  const under=pv.filter(v=>v<=I.avg).length;let run=0,best=0;pv.forEach(v=>{if(v<=I.avg){run++;best=Math.max(best,run)}else run=0});
+  h+=h2('本月每日統計','<span class="r">已過 '+pv.length+' 天</span>')+'<div class="px panel">'+
+   statRow('平均每天',money(mean),mean>I.avg?'neg':'gold','預算平均 '+money(I.avg)+'，'+pctTxt(mean,I.avg))+
+   statRow('中位數（一般的一天）',money(med),'',mean>med*1.4?'平均被幾天大額拉高了，平常其實只花 '+money(med):'大多數日子和平均差不多')+
+   statRow('花最多的一天',money(mxV),'neg',mxD?dd(mxD)+' 週'+WD[parse(mxD).getDay()]:'')+
+   (mnD?statRow('花最少的一天（有花錢）',money(mnV),'',dd(mnD)+' 週'+WD[parse(mnD).getDay()]):'')+
+   statRow('在預算內的天數',under+' / '+pv.length+' 天',under/pv.length>=.6?'gold':'neg','最長連續 '+best+' 天在預算內')+
+   statRow('零花費天數',pv.filter(v=>!v).length+' 天')+
+   statRow('記帳筆數',txN+' 筆','','平均單筆 '+money(txN?tot/txN:0)+'，有花錢的日子平均 '+money(nz.length?sum(nz)/nz.length:0))+
+   statRow('花費穩定度',cv<.6?'穩定':cv<1.2?'普通':'起伏大',cv<.6?'gold':cv<1.2?'':'neg',cv<.6?'每天花得差不多，很好預測':cv<1.2?'偶爾有幾天花比較多':'有幾天特別多，建議大額支出前先看今日額度')+'</div>';
+  const top=I.past.map((d,i)=>({d,v:pv[i]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,5);
+  if(top.length)h+=h2('花最多的 5 天')+'<div class="px panel">'+top.map((x,i)=>{const it=(M[x.d]||EMPTYDAY).items.slice().sort((a,b)=>b.amount-a.amount)[0];return'<button class="lrow tap" style="width:100%" data-act="selday" data-d="'+x.d+'"><span><span class="gold">'+(i+1)+'.</span> '+dd(x.d)+' 週'+WD[parse(x.d).getDay()]+'<span class="m">最大一筆：'+(it?esc(it.note||poolById(it.pool)?.name||'')+' '+money(it.amount):'')+'</span></span><span class="neg">'+money(x.v)+'</span></button>'}).join('')+'</div>'}
+ return h}
+function dayDetail(ds,I){const d=dayOf(ds),dt=parse(ds),wd=dt.getDay(),t=todayStr(),fut=ds>t,pre=ds<S.startDate;
+ let h=h2('<span id="daydetail"></span>'+(dt.getMonth()+1)+'/'+dt.getDate()+' 週'+WD[wd]+' 的花費',ds===t?'<span class="r">今天</span>':'')+'<div class="px cell daycard">';
+ if(fut||pre)return h+'<div class="empty">'+(fut?'這天還沒到。':'這天在起算日之前，不計入。')+'</div></div>';
+ h+='<div style="display:flex;align-items:baseline;justify-content:space-between"><span class="big'+(d.t?' neg':'')+'">'+(d.t?'-'+money(d.t):'零花費 ★')+'</span><span class="mute small">'+d.n+' 筆</span></div>';
+ // 比較
+ let ws=0,wn=0;for(let k=1;k<=8;k++){const x=fmt(new Date(dt.getTime()-k*7*864e5));if(x<S.startDate)break;ws+=dayOf(x).t;wn++}
+ const fp=DP(),fs=fp?(d.p[fp.id]||0):0,fper=fp?periodOf(fp,ds):null,fbase=fper&&activeDays(fper)>0?effective(fp,fper)/activeDays(fper):0;
+ h+='<div class="cmp">'+
+  '<div><span class="mute small">比預算平均</span><b class="'+(d.t>I.avg?'neg':'gold')+'">'+(d.t>I.avg?'+':'-')+money(Math.abs(d.t-I.avg))+'</b><span class="mute small">'+pctTxt(d.t,I.avg)+'</span></div>'+
+  (wn?'<div><span class="mute small">比近 '+wn+' 個週'+WD[wd]+'</span><b class="'+(d.t>ws/wn?'neg':'gold')+'">'+(d.t>ws/wn?'+':'-')+money(Math.abs(d.t-ws/wn))+'</b><span class="mute small">平均 '+money(ws/wn)+'</span></div>':'')+
+  (fp?'<div><span class="mute small">'+esc(fp.name)+'</span><b class="'+(fs>fbase?'neg':'gold')+'">'+money(fs)+'</b><span class="mute small">當期每天 '+money(fbase)+'</span></div>':'')+'</div>';
+ if(d.t){const ps=Object.keys(d.p).map(id=>({p:poolById(id),v:d.p[id]})).filter(x=>x.p).sort((a,b)=>b.v-a.v);
+  h+='<div class="mute small" style="margin-top:12px">各池</div><div class="stack big2" style="margin-top:4px">'+ps.map(x=>'<i style="flex:'+x.v+';background:'+pcol(x.p)+'"></i>').join('')+'</div><div class="legend" style="padding:6px 0 0">'+ps.map(x=>'<span><i style="background:'+pcol(x.p)+'"></i>'+esc(x.p.name)+' '+money(x.v)+' ('+Math.round(x.v/d.t*100)+'%)</span>').join('')+'</div>';
+  if(d.need||d.want)h+='<div class="mute small" style="margin-top:8px">需要 '+money(d.need)+' · 想要 '+money(d.want)+(d.t-d.need-d.want?' · 未標 '+money(d.t-d.need-d.want):'')+'</div>';
+  h+='</div><div class="px panel" style="margin-top:8px">'+d.items.slice().sort((a,b)=>b.amount-a.amount).map(x=>txRow(x,false)).join('')+'</div>'}
+ else h+='</div>';
+ return h+'<div class="btnrow"><button class="pb ghost sm" data-act="addon" data-d="'+ds+'">＋ 補記這天</button></div>'}
+
+/* ---------- 趨勢 ---------- */
+function statTrend(t){const ym=monthOf(t),I=monthInfo(ym),M=dayMap();let h='';
+ // 本月累積花費 vs 預算線
+ const s0=I.days.findIndex(d=>d>=S.startDate),ti=I.days.indexOf(t);let cum=0;const cumA=[];
+ I.days.forEach((d,i)=>{if(i<=ti){if(i>=s0)cum+=(M[d]||EMPTYDAY).t;cumA.push(cum)}});
+ const span=I.n-s0,elapsed=ti-s0+1,rate=elapsed>0?cum/elapsed:0,proj=cum+rate*(I.n-1-ti),ideal=i=>i<s0?0:I.eff*(i-s0+1)/span;
+ const mx=Math.max(I.eff,proj,cum,1)*1.08,H=80,W=I.n*6,Y=v=>H-Math.round(v/mx*(H-2));let s='';
+ I.days.forEach((d,i)=>{const x=i*6;s+=R_(x,Y(ideal(i)),6,1,'#7f78a8');if(i<=ti){const y=Y(cumA[i]);s+=R_(x,y,6,H-y,cumA[i]>ideal(i)?'rgba(238,106,95,.35)':'rgba(124,199,122,.35)');s+=R_(x,y,6,2,cumA[i]>ideal(i)?'#ee6a5f':'#7cc77a')}else{const pv=cum+rate*(i-ti);if(i%2===0)s+=R_(x,Y(pv),4,2,'#f2c14e')}});
+ s+=dash(0,W,Y(I.eff),'#ee6a5f');
+ const idealNow=ideal(ti),gap=cum-idealNow;
+ h+=h2('本月累積花費','<span class="r">第 '+(ti+1)+' / '+I.n+' 天</span>')+'<div class="px cell">'+chart(W,H,s,140)+'<div class="legend" style="padding:6px 0 0"><span><i style="background:#7cc77a"></i>實際（在預算內）</span><span><i style="background:#ee6a5f"></i>實際（超前）</span><span><i style="background:#7f78a8"></i>預算進度</span><span><i style="background:#f2c14e"></i>照目前速度</span></div>'+
+  '<div class="speech" style="margin-bottom:0">到今天已花 '+money(cum)+'，照預算進度應該花 '+money(idealNow)+'，'+(gap>0?'<span class="neg">超前 '+money(gap)+'</span>':'<span class="gold">省下 '+money(-gap)+'</span>')+'。照目前速度月底約 '+money(proj)+'（總額度 '+money(I.eff)+'），'+(proj>I.eff?'會超支 '+money(proj-I.eff)+'。':'會剩 '+money(I.eff-proj)+'。')+'</div></div>';
+ // 近 8 週（以今天往回每 7 天一組）
+ const fp=DP(),wk=[];for(let k=7;k>=0;k--){const e=new Date(parse(t).getTime()-k*7*864e5),b=new Date(e.getTime()-6*864e5),ds=[];for(let x=new Date(b);x<=e;x.setDate(x.getDate()+1)){const f=fmt(x);if(f>=S.startDate)ds.push(f)}
+  if(!ds.length)continue;const tot=sum(ds.map(d=>(M[d]||EMPTYDAY).t)),food=fp?sum(ds.map(d=>(M[d]||EMPTYDAY).p[fp.id]||0)):0,want=sum(ds.map(d=>(M[d]||EMPTYDAY).want)),need=sum(ds.map(d=>(M[d]||EMPTYDAY).need));wk.push({b:fmt(b),e:fmt(e),tot,food,want,need,n:ds.length})}
+ if(wk.length>=2){const wmx=Math.max(...wk.map(w=>w.tot),1),WH=70,WW=wk.length*16;let ws='';wk.forEach((w,i)=>{const x=i*16+2,th=Math.round(w.tot/wmx*(WH-2)),fh=Math.round(w.food/wmx*(WH-2));ws+=R_(x,WH-th,12,th,'#5a66c4');ws+=R_(x,WH-fh,12,fh,fp?pcol(fp):'#f2a65a')});
+  const avgW=sum(wk.slice(0,-1).map(w=>w.tot/w.n*7))/Math.max(1,wk.length-1),last=wk[wk.length-1],lastW=last.tot/last.n*7;ws+=dash(0,WW,WH-Math.round(avgW/wmx*(WH-2)),'#f2c14e');
+  h+=h2('近 '+wk.length+' 週')+'<div class="px cell">'+chart(WW,WH,ws,120)+'<div class="axis">'+wk.map(w=>'<span>'+dd(w.e)+'</span>').join('')+'</div><div class="legend" style="padding:6px 0 0"><span><i style="background:'+(fp?pcol(fp):'#f2a65a')+'"></i>'+(fp?esc(fp.name):'伙食')+'</span><span><i style="background:#5a66c4"></i>其他</span><span><i style="background:#f2c14e"></i>每週平均</span></div>'+
+   '<div class="speech" style="margin-bottom:0">最近 7 天花了 '+money(last.tot)+'，比之前每週平均 '+money(avgW)+' '+pctTxt(lastW,avgW)+'。'+(fp&&last.tot?esc(fp.name)+'佔 '+Math.round(last.food/last.tot*100)+'%。':'')+((last.need+last.want)?'「想要」佔標記支出的 '+Math.round(last.want/(last.need+last.want)*100)+'%。':'')+'</div></div>'}
+ else h+=h2('近 8 週')+'<div class="px cell"><div class="empty">記帳滿兩週後就會出現週趨勢。</div></div>';
+ // 近 6 個月
+ const ms=[];for(let k=5;k>=0;k--){const m=ymShift(ym,-k);if(m<monthOf(S.startDate))continue;const a=ymParts(m),byP=S.pools.map(p=>({p,v:periodsIn(p,a[0],a[1]).reduce((s,q)=>s+spentIn(p,q),0)}));ms.push({m,byP,tot:sum(byP.map(x=>x.v)),sv:monthSaved(m+'-01'),inc:S.income.filter(i=>monthOf(i.date)===m).reduce((s,i)=>s+i.amount,0),eff:monthInfo(m).eff})}
+ h+=h2('近 '+ms.length+' 個月')+'<div class="px cell">';
+ if(ms.length>=1){const mmx=Math.max(...ms.map(x=>Math.max(x.tot,x.eff)),1),MH=80,MW=ms.length*24;let s2='';ms.forEach((x,i)=>{let y=MH;const bx=i*24+4;x.byP.forEach(b=>{if(!b.v)return;const bh=Math.max(1,Math.round(b.v/mmx*(MH-2)));y-=bh;s2+=R_(bx,y,16,bh,pcol(b.p))});s2+=R_(bx-2,MH-Math.round(x.eff/mmx*(MH-2)),20,1,'#f4ecd6')});
+  h+=chart(MW,MH,s2,120)+'<div class="axis">'+ms.map(x=>'<span>'+ymParts(x.m)[1]+'月</span>').join('')+'</div><div class="legend" style="padding:6px 0 0">'+S.pools.map(p=>'<span><i style="background:'+pcol(p)+'"></i>'+esc(p.name)+'</span>').join('')+'<span><i style="background:#f4ecd6;height:2px"></i>額度</span></div>';
+  h+='<div class="mtable"><div class="mh"><span>月份</span><span>支出</span><span>額度</span><span>存款</span><span>收入</span></div>'+ms.slice().reverse().map(x=>'<div><span>'+x.m.replace('-','/')+'</span><span class="'+(x.tot>x.eff?'neg':'')+'">'+money(x.tot)+'</span><span>'+money(x.eff)+'</span><span class="gold">'+money(x.sv)+'</span><span>'+money(x.inc)+'</span></div>').join('')+'</div>';
+  if(ms.length>=2){const a=ms[ms.length-2],b=ms[ms.length-1],frac=I.past.length/I.n,pb=b.tot/Math.max(.01,frac);h+='<div class="speech" style="margin-bottom:0">照本月目前速度，整月約 '+money(pb)+'，比上個月 '+money(a.tot)+' '+pctTxt(pb,a.tot)+'。'+(a.inc?'上個月收入的 '+Math.round(a.sv/Math.max(1,a.inc)*100)+'% 存進了寶箱。':'')+'</div>'}}
+ h+='</div>';
+ return h}
+
+/* ---------- 分類 ---------- */
+function statCat(t){const A=monthAgg(t),el=Math.max(1,Math.round((parse(t)-parse(A.first))/864e5)+1);let h='';
  const py=A.m===1?A.y-1:A.y,pm=A.m===1?12:A.m-1,spm=(pool,y,m)=>periodsIn(pool,y,m).reduce((s,p)=>s+spentIn(pool,p),0);
- const sh=S.pools.map(pool=>({pool,cur:spm(pool,A.y,A.m),prev:spm(pool,py,pm)})).sort((a,b)=>b.cur-a.cur),tot=sh.reduce((s,x)=>s+x.cur,0),ptot=sh.reduce((s,x)=>s+x.prev,0);
+ const sh=S.pools.map(pool=>({pool,cur:spm(pool,A.y,A.m),prev:spm(pool,py,pm)})).sort((a,b)=>b.cur-a.cur),tot=sum(sh.map(x=>x.cur)),ptot=sum(sh.map(x=>x.prev));
  h+=h2('錢花在哪','<span class="r">'+(ptot>0?'和上月同期比':'本月')+'</span>')+'<div class="px panel">';
  if(!tot)h+='<div class="empty">本月還沒有支出。</div>';
  else h+=sh.filter(x=>x.cur>0||x.prev>0).map(x=>{const pc=x.cur/tot*100;let cmp='';if(ptot>0){const pp=x.prev*(el/A.act);if(pp>0){const ch=(x.cur-pp)/pp*100;cmp=(ch>=0?'+':'')+Math.round(ch)+'%'}else if(x.cur>0)cmp='新'}
-  return'<div class="cell pr"><div class="top"><span>'+esc(x.pool.name)+'</span><span class="tg">'+Math.round(pc)+'%'+(cmp?' · '+cmp:'')+'</span><span class="val" style="font-size:16px">'+money(x.cur)+'</span></div>'+hp(x.cur,tot,null,pcol(x.pool))+'</div>'}).join('');
+  return'<button class="cell pr" style="width:100%;text-align:left;display:block" data-act="catpool" data-id="'+x.pool.id+'"><div class="top"><span>'+esc(x.pool.name)+'</span><span class="tg">'+Math.round(pc)+'%'+(cmp?' · '+cmp:'')+'</span><span class="val" style="font-size:16px">'+money(x.cur)+'</span></div>'+hp(x.cur,tot,null,pcol(x.pool))+'</button>'}).join('');
  h+='</div>';
- const items={};mt.forEach(x=>{const k=(x.note||'').trim();if(!k)return;const o=items[k]=items[k]||{n:0,s:0};o.n++;o.s+=x.amount});
+ // 單一池深入
+ const P=poolById(catPool)||DP()||S.pools[0];if(P){catPool=P.id;const mt=S.tx.filter(x=>x.pool===P.id&&x.date>=S.startDate),cm=mt.filter(x=>monthOf(x.date)===monthOf(t)),ctot=sum(cm.map(x=>x.amount));
+  let eff=0;periodsIn(P,A.y,A.m).forEach(p=>{if(activeDays(p)>0)eff+=effective(P,p)});const big=cm.slice().sort((a,b)=>b.amount-a.amount)[0];
+  h+=h2('深入分析','')+'<div class="chiprow">'+S.pools.map(p=>'<button class="'+(p.id===P.id?'on':'')+'" data-act="catpool" data-id="'+p.id+'"><span class="sw" style="background:'+pcol(p)+'"></span>'+esc(p.name)+'</button>').join('')+'</div>';
+  h+='<div class="px kpis">'+[['本月花費',money(ctot)],['本月額度',money(eff)],['筆數',cm.length+' 筆'],['平均單筆',money(cm.length?ctot/cm.length:0)],['每週次數',(cm.length/Math.max(1,el)*7).toFixed(1)+' 次'],['最大一筆',big?money(big.amount):'—']].map(k=>'<div><span class="mute small">'+k[0]+'</span><b>'+k[1]+'</b></div>').join('')+'</div>';
+  if(big)h+='<div class="mute small" style="margin:6px 2px">最大一筆：'+dd(big.date)+' '+esc(big.note||'(沒有備註)')+' '+money(big.amount)+'</div>';
+  // 常見項目
+  const ns={};mt.forEach(x=>{const k=(x.note||'').trim()||'(沒有備註)';const o=ns[k]=ns[k]||{n:0,s:0,last:''};o.n++;o.s+=x.amount;if(x.date>o.last)o.last=x.date});
+  const nl=Object.keys(ns).sort((a,b)=>ns[b].s-ns[a].s).slice(0,6);
+  if(nl.length)h+='<div class="mute small" style="margin:10px 2px 4px">常見項目（起算以來全部紀錄）</div><div class="px panel">'+nl.map(k=>statRow(esc(k),money(ns[k].s),'',ns[k].n+' 次 · 平均 '+money(ns[k].s/ns[k].n)+' · 最近 '+dd(ns[k].last))).join('')+'</div>';
+  // 星期分布
+  if(mt.length>=3){const ws=Array(7).fill(0);mt.forEach(x=>ws[parse(x.date).getDay()]+=x.amount);const wmx=Math.max(...ws,1),hi=ws.indexOf(Math.max(...ws));
+   h+='<div class="px cell" style="margin-top:8px"><div class="mute small">'+esc(P.name)+'：一週哪天花最多（累計）</div><div class="wk" style="height:100px;padding:6px 0 0">'+ws.map((v,i)=>'<div class="'+(i===hi?'hi':'')+'"><span>'+(v?Math.round(v):'')+'</span><i style="height:'+Math.max(3,Math.round(v/wmx*60/4)*4)+'px;background:'+(i===hi?'var(--red)':pcol(P))+'"></i>'+WD[i]+'</div>').join('')+'</div></div>'}
+  // 近 6 個月
+  const mm=[];for(let k=5;k>=0;k--){const m=ymShift(monthOf(t),-k);if(m<monthOf(S.startDate))continue;const a=ymParts(m);let e2=0;periodsIn(P,a[0],a[1]).forEach(p=>{if(activeDays(p)>0)e2+=effective(P,p)});mm.push({m,v:periodsIn(P,a[0],a[1]).reduce((s,q)=>s+spentIn(P,q),0),e:e2})}
+  if(mm.length>=2)h+='<div class="px panel" style="margin-top:8px">'+mm.slice().reverse().map(x=>statRow(ymParts(x.m)[1]+' 月',money(x.v),x.v>x.e?'neg':'','額度 '+money(x.e)+(x.e?'，用了 '+Math.round(x.v/x.e*100)+'%':''))).join('')+'</div>';
+  const nd=sum(cm.filter(x=>x.tag==='need').map(x=>x.amount)),wt=sum(cm.filter(x=>x.tag==='want').map(x=>x.amount));
+  if(nd||wt)h+='<div class="mute small" style="margin:8px 2px">本月 '+esc(P.name)+'：需要 '+money(nd)+' · 想要 '+money(wt)+'（想要佔 '+Math.round(wt/Math.max(1,nd+wt)*100)+'%）</div>'}
+ // 全部項目與星期
+ const mt2=S.tx.filter(x=>monthOf(x.date)===monthOf(t)&&x.date>=S.startDate),items={};mt2.forEach(x=>{const k=(x.note||'').trim();if(!k)return;const o=items[k]=items[k]||{n:0,s:0};o.n++;o.s+=x.amount});
  const top=Object.keys(items).map(k=>Object.assign({k},items[k])).sort((a,b)=>b.s-a.s).slice(0,5);
- if(top.length)h+=h2('花最多的項目','<span class="r">依備註</span>')+'<div class="px panel">'+top.map((x,i)=>'<div class="lrow"><span><span class="gold">'+(i+1)+'.</span> '+esc(x.k)+'<span class="m">'+x.n+' 次，平均 '+money(x.s/x.n)+'</span></span><span>'+money(x.s)+'</span></div>').join('')+'</div>';
- h+=h2('一週哪天花最多')+'<div class="px panel">';
+ if(top.length)h+=h2('本月花最多的項目','<span class="r">全部池子</span>')+'<div class="px panel">'+top.map((x,i)=>statRow('<span class="gold">'+(i+1)+'.</span> '+esc(x.k),money(x.s),'',x.n+' 次，平均 '+money(x.s/x.n))).join('')+'</div>';
  const txs=S.tx.filter(x=>x.date>=S.startDate);
+ h+=h2('一週哪天花最多','<span class="r">全部池子</span>')+'<div class="px panel">';
  if(txs.length<3)h+='<div class="empty">紀錄還不夠，多記幾天就會看到節奏。</div>';
  else{const sums=Array(7).fill(0),cnt=Array(7).fill(0),first=txs.reduce((m,x)=>x.date<m?x.date:m,t);
   for(let x=parse(first);fmt(x)<=t;x.setDate(x.getDate()+1))cnt[x.getDay()]++;
@@ -844,15 +1004,8 @@ function viewStats(){
   const av=sums.map((s,i)=>s/Math.max(1,cnt[i])),mx=Math.max(...av,1),hi=av.indexOf(Math.max(...av));
   h+='<div class="wk">'+av.map((v,i)=>'<div class="'+(i===hi?'hi':'')+'"><span>'+(v?Math.round(v):'')+'</span><i style="height:'+Math.max(3,Math.round(v/mx*80/4)*4)+'px"></i>'+WD[i]+'</div>').join('')+'</div><div class="cell small">平均每個週'+WD[hi]+'花最多（約 '+money(av[hi])+'），那天可以先預留額度。</div>';
   const rank=av.map((v,i)=>({i,v})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,3);
-  h+=rank.map(x=>{const ns={};txs.filter(y=>parse(y.date).getDay()===x.i&&y.note).forEach(y=>{ns[y.note]=(ns[y.note]||0)+1});const top=Object.keys(ns).sort((a,b)=>ns[b]-ns[a])[0];return'<div class="lrow"><span>週'+WD[x.i]+'<span class="m">'+(top?'常見：'+esc(top)+'（'+ns[top]+' 次）':'沒有備註')+'</span></span><span>平均 '+money(x.v)+'</span></div>'}).join('')}
+  h+=rank.map(x=>{const ns={};txs.filter(y=>parse(y.date).getDay()===x.i&&y.note).forEach(y=>{ns[y.note]=(ns[y.note]||0)+1});const tp=Object.keys(ns).sort((a,b)=>ns[b]-ns[a])[0];return statRow('週'+WD[x.i],'平均 '+money(x.v),'',tp?'常見：'+esc(tp)+'（'+ns[tp]+' 次）':'沒有備註')}).join('')}
  h+='</div>';
- const tips=[];S.pools.forEach(pool=>{const rs=Object.keys(S.settled).filter(k=>k.startsWith(pool.id+'|')).map(k=>S.settled[k]).filter(r=>r.eff>0&&!r.arch);
-  if(rs.length<2)return;const sd=rs.reduce((s,r)=>s+r.diff,0),se=rs.reduce((s,r)=>s+r.eff,0),ratio=sd/se;
-  if(ratio<-.08)tips.push(esc(pool.name)+' 近 '+rs.length+' 期平均超支 '+Math.round(-ratio*100)+'%，預算可能設太緊，建議每月調高約 '+money(-ratio*pool.alloc)+'。');
-  else if(ratio>.2)tips.push(esc(pool.name)+' 近 '+rs.length+' 期平均剩 '+Math.round(ratio*100)+'%，預算偏寬，可以調低約 '+money(ratio*pool.alloc*.7)+' 多存一點。')});
- h+=h2('預算校準')+'<div class="px panel">'+(tips.length?tips.map(x=>'<div class="cell small">'+x+'</div>').join(''):'<div class="empty">結算滿 2 期後，這裡會告訴你哪個池預算設得不合理。</div>')+'</div>';
- const sv=Object.values(S.settled).filter(r=>r.diff!==0),cnt=sg=>{const o={};sv.filter(r=>Math.sign(r.diff)===sg).forEach(r=>{o[r.choice]=(o[r.choice]||0)+1});return Object.keys(o).map(k=>(CH[k]||k)+' ×'+o[k]).join('、')||'尚無'};
- h+=h2('結算習慣')+'<div class="px panel"><div class="lrow"><span>有結餘時</span><span class="small">'+cnt(1)+'</span></div><div class="lrow"><span>超支時</span><span class="small">'+cnt(-1)+'</span></div></div>';
  return h}
 
 /* ================= 月報卡 ================= */
@@ -1065,7 +1218,11 @@ document.addEventListener('click',e=>{
  else if(act==='hist')openHistory(ds.m);
  else if(act==='search')openSearch();
  else if(act==='day')openDay(ds.d);
- else if(act==='cal'){calYm=ds.m;const b=$('#calbox');if(b)b.innerHTML=calendar(calYm);snd('tap')}
+ else if(act==='cal'){calYm=ds.m;selDay=null;const y=scrollY;render();scrollTo(0,y);snd('tap')}
+ else if(act==='stab'){statTab=ds.t;try{localStorage.setItem(LS+'-st',statTab)}catch(_){}render();scrollTo(0,0);snd('tap')}
+ else if(act==='selday'){selDay=ds.d;calYm=monthOf(ds.d);render();const el=document.getElementById('daydetail');if(el)el.closest('.h2').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});snd('tap')}
+ else if(act==='catpool'){catPool=ds.id;const y=scrollY;render();scrollTo(0,y);snd('tap')}
+ else if(act==='godaily'){statTab='daily';try{localStorage.setItem(LS+'-st','daily')}catch(_){}selDay=todayStr();calYm=monthOf(selDay);goTab('stats');render();scrollTo(0,0);snd('tap')}
  else if(act==='report'){const t=todayStr();openReport(ds.m==='prev'?monthOf(fmt(new Date(parse(monthOf(t)+'-01').getTime()-864e5))):monthOf(t))}
  else if(act==='badgeinfo'){const b=BADGES.find(x=>x[0]===ds.b),got=G().badges[ds.b];if(b)toast(b[1]+'：'+b[2]+(got?'（'+got.replace(/-/g,'/')+' 獲得）':'（未解鎖）'))}
  else if(act==='gotab'){goTab(ds.t);closeSheet();render();scrollTo(0,0)}
